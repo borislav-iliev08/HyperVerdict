@@ -46,10 +46,10 @@ class LogoutProfileView(LoginRequiredMixin,LogoutView):
 class DetailsProfileView(LoginRequiredMixin, DetailView):
     model=Profile
     template_name = 'accounts/details.html'
+
     def get_queryset(self):
-        query = super().get_queryset()
-        query = query.filter(pk=self.request.user.pk).select_related('user')
-        return query
+        return super().get_queryset().select_related('user')
+    
 
 class DeleteProfileView(LoginRequiredMixin,DeleteView):
     model= ProfileBaseUser

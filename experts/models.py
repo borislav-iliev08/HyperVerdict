@@ -7,7 +7,7 @@ from accounts.models import Profile
 # Create your models here.
 class ExpertsListing(models.Model):
     profile = models.OneToOneField(Profile,on_delete=models.CASCADE)
-    title = models.CharField(max_length=30)
+    title = models.CharField(max_length=40)
     description = models.TextField(max_length=300)
     specialization = models.ManyToManyField("Specializations",related_name='specializations')
     experience_years = models.PositiveIntegerField(validators=[MaxValueValidator(50),MinValueValidator(1)])
@@ -24,6 +24,9 @@ class Specializations(models.Model):
     name = models.CharField(max_length=50,unique=True)
     category = models.CharField(max_length=12,choices=CategoryChoices.choices)
     description = models.TextField(max_length=200)
+
+    def __str__(self):
+        return self.name
 
 
 

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ listing.title }} | HyperVerdict{% endblock %}
+{% block content %}
+<section class="auth-page expert-detail-page">
+    <article class="auth-card profile-card expert-detail-card" aria-labelledby="expert-detail-title">
+        <header class="profile-card-heading expert-detail-heading">
+            <a class="expert-detail-avatar" href="{% url 'profile' listing.profile.user.pk %}" aria-label="View {{ listing.profile.user.first_name }} {{ listing.profile.user.last_name }}'s account">
+                {% if listing.profile.profile_picture %}
+                    <img class="profile-picture" src="{{ listing.profile.profile_picture.url }}" alt="Profile photo of {{ listing.profile.user.first_name }} {{ listing.profile.user.last_name }}">
+                {% else %}
+                    <img class="profile-picture" src="{% static 'images/default-avatar.svg' %}" alt="Default profile avatar">
+                {% endif %}
+            </a>
+            <div class="eyebrow"><span class="eyebrow-line"></span> EXPERT LISTING</div>
+            <h1 id="expert-detail-title">{{ listing.title }}</h1>
+            <a class="expert-detail-owner" href="{% url 'profile' listing.profile.user.pk %}">{{ listing.profile.user.first_name }} {{ listing.profile.user.last_name }}</a>
+            {% if listing.is_verified %}<span class="expert-verified"><span aria-hidden="true">&#10003;</span> Verified professional</span>{% endif %}
+        </header>
+
+        <section class="profile-information" aria-labelledby="expert-information-title">
+            <h2 id="expert-information-title" class="profile-group-title">Professional information</h2>
+            <div class="profile-details-grid expert-detail-grid">
+                <div class="profile-detail"><span class="profile-detail-label">City</span><span class="profile-detail-value">{{ listing.city }}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">Experience</span><span class="profile-detail-value">{{ listing.experience_years }} year{{ listing.experience_years|pluralize }}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">Consultation price</span><span class="profile-detail-value">{{ listing.consultation_price }}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">Category</span><span class="profile-detail-value">{% for specialization in listing.specialization.all %}{% if forloop.first %}{{ specialization.category }}{% endif %}{% endfor %}</span></div>
+            </div>
+        </section>
+
+        <section class="expert-detail-description" aria-labelledby="expert-description-title">
+            <h2 id="expert-description-title" class="profile-group-title">About this service</h2>
+            <p>{{ listing.description|linebreaksbr }}</p>
+        </section>
+
+        <section class="expert-detail-specializations" aria-labelledby="expert-specializations-title">
+            <h2 id="expert-specializations-title" class="profile-group-title">Specializations</h2>
+            <div class="expert-specializations">
+                {% for specialization in listing.specialization.all %}
+                    <span class="expert-specialization-chip">{{ specialization.name }}</span>
+                {% empty %}
+                    <span class="expert-specialization-chip">No specializations listed</span>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="client-reviews" class="expert-detail-reviews" aria-labelledby="client-reviews-title">
+            <h2 id="client-reviews-title" class="profile-group-title">Client Reviews</h2>
+            <div class="expert-detail-reviews-row" aria-live="polite">
+                <div class="expert-detail-review-empty">No client reviews yet. Client feedback will appear here.</div>
+            </div>
+        </section>
+
+        <nav class="expert-detail-actions" aria-label="Listing actions">
+            <a class="button button-outline" href="{% url 'profile' listing.profile.user.pk %}">View account profile <span aria-hidden="true">&#8599;</span></a>
+            {% if request.user.is_authenticated and request.user.role != 'Professional' %}
+                <a class="button expert-leave-review-button" href="#client-reviews">Leave a Review <span aria-hidden="true">&#8595;</span></a>
+            {% endif %}
+            {% if request.user.is_authenticated and request.user.pk == listing.profile.user.pk %}
+                <a class="button" href="{% url 'expert-edit' listing.pk %}">Edit listing</a>
+                <a class="button expert-detail-delete" href="{% url 'expert-delete' listing.pk %}">Delete listing</a>
+            {% endif %}
+            <a class="expert-detail-back" href="{% url 'listing' %}">Back to experts</a>
+        </nav>
+    </article>
+</section>
+{% endblock %}

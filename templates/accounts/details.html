@@ -2,20 +2,20 @@
 {% load static %}
 {% load filters %}
 {% load tags %}
-{% block title %}Your profile | HyperVerdict{% endblock %}
+{% block title %}{{ profile.user.form_user_name }} | HyperVerdict{% endblock %}
 {% block content %}
 <section class="auth-page profile-page">
     <article class="auth-card profile-card" aria-labelledby="profile-title">
         <header class="profile-card-heading">
             <div class="profile-portrait">
                 {% if profile and profile.profile_picture %}
-                    <img class="profile-picture" src="{{ profile.profile_picture.url }}" alt="Profile photo of {{ user|form_user_name|capfirst }}">
+                    <img class="profile-picture" src="{{ profile.profile_picture.url }}" alt="Profile photo of {{ profile.user|form_user_name|capfirst }}">
                 {% else %}
                     <img class="profile-picture" src="{% static 'images/default-avatar.svg' %}" alt="Default profile avatar">
                 {% endif %}
             </div>
-            <h1 id="profile-title">{{ user|form_user_name}}</h1>
-            <span class="profile-role">{{ user.get_role_display|default:user.role }}</span>
+            <h1 id="profile-title">{{ profile.user|form_user_name}}</h1>
+            <span class="profile-role">{{ profile.user.get_role_display|default:profile.user.role }}</span>
             <p class="profile-member">Member since {%  user_registered_at  profile%}</p>
             {% if  profile|check_if_profile_is_completed  %}
                  <p>Completed</p>
@@ -27,9 +27,9 @@
         <section class="profile-information" aria-labelledby="profile-information-title">
             <h2 id="profile-information-title" class="profile-group-title">Personal information</h2>
             <div class="profile-details-grid">
-                <div class="profile-detail"><span class="profile-detail-label">First name</span><span class="profile-detail-value">{{ user.first_name|capfirst|default:"Not provided" }}</span></div>
-                <div class="profile-detail"><span class="profile-detail-label">Last name</span><span class="profile-detail-value">{{ user.last_name|capfirst|default:"Not provided" }}</span></div>
-                <div class="profile-detail"><span class="profile-detail-label">Email address</span><span class="profile-detail-value">{{ user.email|default:"Not provided" }}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">First name</span><span class="profile-detail-value">{{ profile.user.first_name|capfirst|default:"Not provided" }}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">Last name</span><span class="profile-detail-value">{{ profile.user.last_name|capfirst|default:"Not provided" }}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">Email address</span><span class="profile-detail-value">{{ profile.user.email|default:"Not provided" }}</span></div>
                 <div class="profile-detail"><span class="profile-detail-label">Phone number</span><span class="profile-detail-value">{{ profile.phone_number|default:"Not provided" }}</span></div>
                 <div class="profile-detail">
                     <span class="profile-detail-label">City</span>
@@ -57,18 +57,26 @@
 
         <nav class="profile-actions" aria-label="Account actions">
             <form class="profile-action-form" method="get" action="{% url 'edit' user.pk %}">
-                <button  class="button profile-action profile-action-edit" >Edit Profile</button>
+                {% if request.user.pk == profile.user.pk %}
+                    <button  class="button profile-action profile-action-edit" >Edit Profile</button>
+                {% endif %}
             </form>
 
             <form class="profile-action-form" method="get" action="{% url 'password-change' %}">
-                <button class="button button-outline profile-action" type="submit">Change Password</button>
+                {% if request.user.pk == profile.user.pk %}
+                    <button class="button button-outline profile-action" type="submit">Change Password</button>
+                {% endif %}
             </form>
             <form class="profile-action-form" method="get" action="{% url 'delete' request.user.pk %}">
-                <button class="button profile-action profile-action-delete" type="submit">Delete Account</button>
+                {% if request.user.pk == profile.user.pk %}
+                    <button class="button profile-action profile-action-delete" type="submit">Delete Account</button>
+                {% endif %}
             </form>
             <form class="profile-action-form" method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="button button-outline profile-action" type="submit">Logout</button>
+                {% if request.user.pk == profile.user.pk %}
+                    {% csrf_token %}
+                    <button class="button button-outline profile-action" type="submit">Logout</button>
+                {% endif %}
             </form>
         </nav>
     </article>

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Create your expert listing | HyperVerdict{% endblock %}
+{% block content %}
+<section class="auth-page profile-edit-page">
+    <div class="auth-card profile-edit-card">
+        <a class="auth-brand brand" href="/" aria-label="HyperVerdict home"><span class="brand-mark">H</span><span>Hyper<span class="brand-accent">Verdict</span></span></a>
+        <div class="eyebrow"><span class="eyebrow-line"></span> SHARE YOUR EXPERTISE</div>
+        <h1>Create Your Expert Listing</h1>
+        <p class="auth-subtitle">Introduce your professional experience and help clients find the right expertise.</p>
+
+        <form method="post" class="auth-form profile-edit-form">
+            {% csrf_token %}
+            {{ form }}
+            {{ form.errors }}
+            <div class="profile-edit-actions">
+                <button type="submit" class="button auth-submit">Publish Listing <span aria-hidden="true">&rarr;</span></button>
+                <a class="profile-edit-cancel" href="{% url 'listing' %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

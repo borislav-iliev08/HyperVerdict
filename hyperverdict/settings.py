@@ -167,6 +167,7 @@ from kombu import Queue
 
 CELERY_TASK_QUEUES = (
     Queue('welcome'),
+    Queue('others'),
 
 )
 # Default primary key field type

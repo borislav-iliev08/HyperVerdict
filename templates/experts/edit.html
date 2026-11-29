@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ listing.title }} | HyperVerdict{% endblock %}
+{% block content %}
+<section class="auth-page profile-edit-page">
+    <div class="auth-card profile-edit-card expert-edit-card">
+        <a class="auth-brand brand" href="/" aria-label="HyperVerdict home"><span class="brand-mark">H</span><span>Hyper<span class="brand-accent">Verdict</span></span></a>
+        <div class="eyebrow"><span class="eyebrow-line"></span> UPDATE YOUR EXPERTISE</div>
+        <h1>Edit Your Listing</h1>
+        <p class="auth-subtitle">Update the details clients see when they find your listing.</p>
+
+        <form method="post" class="auth-form profile-edit-form">
+            {% csrf_token %}
+            {{ form }}
+            <div class="profile-edit-actions">
+                <button type="submit" class="button auth-submit">Save Changes <span aria-hidden="true">&rarr;</span></button>
+                <a class="profile-edit-cancel" href="{% url 'expert-details' listing.pk %}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

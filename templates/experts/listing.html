@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-
+{% load filters %}
 {% block title %}Find an Expert | HyperVerdict{% endblock %}
 
 {% block content %}
@@ -66,6 +66,11 @@
                         <option value="Real Estate" {% if request.GET.category == 'Real Estate' %}selected{% endif %}>Real Estate</option>
                     </select>
                     <button class="button expert-filter-submit" type="submit">Apply category</button>
+                     {% if request.user.role == 'Professional' %}
+                         {% if not request.user.profile|does_user_have_listing%}
+                             <a class="button expert-filter-submit expert-create-listing-button" href="{% url 'expert-create' %}">Create Listing <span aria-hidden="true">&rarr;</span></a>
+                         {% endif %}
+                     {% endif %}
                 </form>
                 <div class="expert-filter-note"><span aria-hidden="true">✦</span> Thoughtful guidance starts with the right expertise.</div>
             </aside>
@@ -82,7 +87,7 @@
                                 {% endif %}
                             </a>
                             <div class="expert-card-identity">
-                                <div class="expert-card-kicker">{{ expert.title }}</div>
+                                <a class="expert-card-kicker-link" href="{% url 'expert-details' expert.pk %}"><div class="expert-card-kicker">{{ expert.title }}</div></a>
                                 <h3><a href="{% url 'profile' expert.profile.user.pk %}">{{ expert.profile.user.first_name }} {{ expert.profile.user.last_name }}</a></h3>
                                 <div class="expert-card-meta">
                                     <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ expert.city }}</span>
@@ -105,9 +110,23 @@
                         {% endif %}
 
                         <div class="expert-card-footer">
-                            <div class="expert-price"><span>Consultation</span><strong>{{ expert.consultation_price }}</strong></div>
-                            <a class="button button-outline button-small expert-profile-button" href="{% url 'profile' expert.profile.user.pk %}">View profile <span aria-hidden="true">↗</span></a>
+                            <div class="expert-price"><span>Consultation</span><strong>{{ expert.consultation_price }}€</strong></div>
+                            <div class="expert-card-footer-actions">
+                                <a class="button button-outline button-small expert-profile-button" href="{% url 'profile' expert.profile.user.pk %}">View profile <span aria-hidden="true">↗</span></a>
+                                <a class="button button-small expert-listing-details-button" href="{% url 'expert-details' expert.pk %}">Listing details <span aria-hidden="true">&rarr;</span></a>
+                            </div>
                         </div>
+                        <section class="expert-card-reviews" aria-label="Reviews for {{ expert.title }}">
+                            <div class="expert-card-reviews-heading">
+                                <h4>Client Latest Review</h4>
+                                <span>0 reviews</span>
+                            </div>
+                            <div class="expert-card-reviews-empty">
+                                <span aria-hidden="true">&#9734;</span>
+                                <p>No client review yet</p>
+                                <small>The latest client feedback will appear here.</small>
+                            </div>
+                        </section>
                     </article>
                 {% empty %}
                     <div class="expert-empty-state">
