@@ -10,9 +10,10 @@ from django.views.generic import CreateView, DetailView, DeleteView, UpdateView
 from accounts.tasks import send_email_to_user
 from accounts.utils import enqueue_welcome_email
 from hyperverdict import settings
+from hyperverdict.mixins import DisabledFormMixin
 
 logger = logging.getLogger(__name__)
-from accounts.forms import RegistrationProfileForm, EditProfileForm
+from accounts.forms import RegistrationProfileForm, EditProfileForm, ProfileDeleteForm
 from accounts.models import ProfileBaseUser, Profile
 
 
@@ -53,6 +54,7 @@ class DetailsProfileView(LoginRequiredMixin, DetailView):
 
 class DeleteProfileView(LoginRequiredMixin,DeleteView):
     model= ProfileBaseUser
+    form_class = ProfileDeleteForm
     template_name = 'accounts/delete.html'
     success_url = reverse_lazy('home')
 

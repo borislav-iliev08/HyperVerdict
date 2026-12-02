@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Edit review | HyperVerdict{% endblock %}
+{% block content %}
+<section class="auth-page review-form-page">
+    <article class="auth-card review-form-card" aria-labelledby="review-form-title">
+        <header class="review-form-heading"><div class="eyebrow"><span class="eyebrow-line"></span> UPDATE YOUR FEEDBACK</div><h1 id="review-form-title">Edit your review</h1><p>Make sure your feedback still reflects your experience.</p></header>
+        <form method="post" class="auth-form review-form">{% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}<div class="review-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="review-field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+            <p class="review-form-note"><span aria-hidden="true">✦</span> Keep it respectful and specific. Reviews are limited to 250 characters.</p>
+            <button class="button auth-submit" type="submit">Save changes <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch"><a href="{% url 'review-details' object.pk %}">← Back to this review</a></p>
+    </article>
+</section>
+{% endblock %}

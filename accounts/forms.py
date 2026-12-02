@@ -6,6 +6,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from accounts.models import ProfileBaseUser, Profile
+from hyperverdict.mixins import DisabledFormMixin
 
 UserModel = get_user_model()
 class RegistrationProfileForm(forms.ModelForm):
@@ -164,3 +165,5 @@ class EditProfileForm(forms.ModelForm):
             if len(city)>20:
                 raise ValidationError('City can\'t be over 20 symbols!')
         return city
+class ProfileDeleteForm(DisabledFormMixin,EditProfileForm):
+    ...

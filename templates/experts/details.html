@@ -47,14 +47,28 @@
         <section id="client-reviews" class="expert-detail-reviews" aria-labelledby="client-reviews-title">
             <h2 id="client-reviews-title" class="profile-group-title">Client Reviews</h2>
             <div class="expert-detail-reviews-row" aria-live="polite">
-                <div class="expert-detail-review-empty">No client reviews yet. Client feedback will appear here.</div>
+                {% for review in listing.latest_reviews %}
+                    <article class="expert-detail-review-card">
+                        <div class="expert-detail-review-card-heading">
+                            <a href="{% url 'review-details' review.pk %}">{{ review.title }}</a>
+                            <span class="expert-detail-review-rating" aria-label="Rating: {{ review.rating }} out of 6"><span aria-hidden="true">&#9733;</span>{{ review.rating }}/6</span>
+                        </div>
+                        <p class="expert-detail-review-content">{{ review.content|truncatechars:110 }}</p>
+                        <div class="expert-detail-review-meta">
+                            <span>{{ review.author.user.get_full_name|default:review.author.user.email }}</span>
+                            <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'M j, Y' }}</time>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="expert-detail-review-empty">No client reviews yet. Client feedback will appear here.</div>
+                {% endfor %}
             </div>
         </section>
 
         <nav class="expert-detail-actions" aria-label="Listing actions">
             <a class="button button-outline" href="{% url 'profile' listing.profile.user.pk %}">View account profile <span aria-hidden="true">&#8599;</span></a>
             {% if request.user.is_authenticated and request.user.role != 'Professional' %}
-                <a class="button expert-leave-review-button" href="#client-reviews">Leave a Review <span aria-hidden="true">&#8595;</span></a>
+                <a class="button expert-leave-review-button" href={% url 'review-create' listing.pk %}>Leave a Review <span aria-hidden="true">&#8595;</span></a>
             {% endif %}
             {% if request.user.is_authenticated and request.user.pk == listing.profile.user.pk %}
                 <a class="button" href="{% url 'expert-edit' listing.pk %}">Edit listing</a>

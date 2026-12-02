@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from experts.models import ExpertsListing
+from hyperverdict.mixins import DisabledFormMixin
 
 
 class ExpertsListingsCreateForm(forms.ModelForm):
@@ -58,10 +59,13 @@ class ExpertsListingsCreateForm(forms.ModelForm):
 
     def clean_title(self):
         title = self.cleaned_data.get('title')
+        if title.strip() == '':
+            raise ValidationError('Title cant contain only whitespaces!')
+
         if len(title)<5 or len(title)>40:
             raise ValidationError('Title must be between 5 and 40 symbols long!')
 
-        return title.strip()
+        return title
 
     def clean_experience_years(self):
         experience = self.cleaned_data.get('experience_years')
@@ -71,9 +75,13 @@ class ExpertsListingsCreateForm(forms.ModelForm):
 
     def clean_city(self):
         city =self.cleaned_data.get('city')
+        if city.strip() =='':
+            raise ValidationError('City cant contain only whitespaces!')
+
         if len(city)>20 or len(city)<2:
             raise ValidationError('City must be between 2 and 20 symbols long!')
-        return city.strip()
+
+        return city
 
 
 class ExpertsListingsEditForm(ExpertsListingsCreateForm):
@@ -86,3 +94,5 @@ class ExpertsListingsEditForm(ExpertsListingsCreateForm):
             'city'
         ]
 
+class ExpertsListingDeleteForm(DisabledFormMixin,ExpertsListingsEditForm):
+    ...

@@ -118,14 +118,28 @@
                         </div>
                         <section class="expert-card-reviews" aria-label="Reviews for {{ expert.title }}">
                             <div class="expert-card-reviews-heading">
-                                <h4>Client Latest Review</h4>
-                                <span>0 reviews</span>
+                                <h4>Client Reviews</h4>
+                                <span>{{ expert.review_count }} review{{ expert.review_count|pluralize }}</span>
                             </div>
-                            <div class="expert-card-reviews-empty">
-                                <span aria-hidden="true">&#9734;</span>
-                                <p>No client review yet</p>
-                                <small>The latest client feedback will appear here.</small>
-                            </div>
+                            {% for review in expert.latest_reviews %}
+                                <article class="expert-card-review-item">
+                                    <div class="expert-card-review-top">
+                                        <a href="{% url 'review-details' review.pk %}">{{ review.title }}</a>
+                                        <span class="expert-card-review-rating" aria-label="Rating: {{ review.rating }} out of 6"><span aria-hidden="true">&#9733;</span> {{ review.rating }}/6</span>
+                                    </div>
+                                    <p class="expert-card-review-content">{{ review.content|truncatechars:105 }}</p>
+                                    <div class="expert-card-review-meta">
+                                        <span>{{ review.author.user.get_full_name|default:review.author.user.email }}</span>
+                                        <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'M j, Y' }}</time>
+                                    </div>
+                                </article>
+                            {% empty %}
+                                <div class="expert-card-reviews-empty">
+                                    <span aria-hidden="true">&#9734;</span>
+                                    <p>No client review yet</p>
+                                    <small>The latest client feedback will appear here.</small>
+                                </div>
+                            {% endfor %}
                         </section>
                     </article>
                 {% empty %}

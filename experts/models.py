@@ -6,6 +6,7 @@ from accounts.models import Profile
 
 # Create your models here.
 class ExpertsListing(models.Model):
+
     profile = models.OneToOneField(Profile,on_delete=models.CASCADE)
     title = models.CharField(max_length=40)
     description = models.TextField(max_length=300)
@@ -16,6 +17,8 @@ class ExpertsListing(models.Model):
     is_verified = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    proof_of_education = models.FileField()
+
 
 class Specializations(models.Model):
     class CategoryChoices(models.TextChoices):

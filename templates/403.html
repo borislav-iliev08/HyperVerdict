@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0B1424">
+    <title>403 &mdash; Access Restricted | HyperVerdict</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=403-access">
+</head>
+<body class="system-error-body">
+    <main class="system-error-page error-403" aria-labelledby="error-title">
+        <a class="brand system-error-brand" href="{% url 'home' %}" aria-label="HyperVerdict homepage"><span class="brand-mark">H</span><span>Hyper<span class="brand-accent">Verdict</span></span></a>
+        <section class="system-error-layout">
+            <div class="system-error-copy">
+                <p class="eyebrow"><span class="eyebrow-line"></span> ACCESS RESTRICTED</p>
+                <h1 id="error-title">403 <span>Access restricted</span></h1>
+                <p class="system-error-description">This area is only available to approved users. You may need to sign in with an account that has permission to continue.</p>
+                <p class="system-error-reassurance">Your account and information remain secure.</p>
+                <div class="system-error-actions">
+                    <a class="button system-error-primary" href="{% url 'home' %}">Return to Homepage <span aria-hidden="true">&rarr;</span></a>
+                    <button class="button button-outline system-error-secondary" type="button" onclick="if (history.length > 1) { history.back(); } else { window.location.href = this.dataset.home; }" data-home="{% url 'home' %}">Go Back</button>
+                </div>
+                <p class="system-error-footnote">If you believe you should have access, please contact our support team.</p>
+            </div>
+            <div class="system-error-art error-art-403" aria-hidden="true">
+                <div class="error-art-glow"></div>
+                <div class="error-art-orbit error-art-orbit-one"></div>
+                <div class="error-art-orbit error-art-orbit-two"></div>
+                <div class="access-control-card">
+                    <div class="property-card-top"><span class="property-card-mark">H</span><span>HYPERVERDICT <i></i></span></div>
+                    <div class="access-shield">
+                        <svg viewBox="0 0 120 130" fill="none">
+                            <path d="M60 9 102 25v34c0 28-17 48-42 62C35 107 18 87 18 59V25L60 9Z" stroke="currentColor" stroke-width="2.2"/>
+                            <path d="M60 23 89 34v25c0 20-11 34-29 44-18-10-29-24-29-44V34l29-11Z" stroke="currentColor" stroke-width="1" opacity=".45"/>
+                            <circle cx="60" cy="55" r="10" stroke="currentColor" stroke-width="2"/>
+                            <path d="M44 84c2-10 8-15 16-15s14 5 16 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="m84 29 11 4v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <p class="access-card-label">PRIVATE &amp; PROTECTED</p>
+                    <div class="property-card-rule"></div>
+                    <p class="access-card-message">Your trust<br><strong>comes first.</strong></p>
+                    <span class="property-card-index">03 / 04</span>
+                </div>
+                <span class="error-art-note error-art-note-top">SECURE BY DESIGN <b>&middot;</b></span>
+                <span class="error-art-note error-art-note-bottom"><i></i> YOUR INFORMATION IS PROTECTED</span>
+            </div>
+        </section>
+        <div class="system-error-bottom"><span>HYPERVERDICT</span><span>Built on trust. Designed for clarity.</span></div>
+    </main>
+</body>
+</html>

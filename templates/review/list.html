@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Client Reviews | HyperVerdict{% endblock %}
+{% block content %}
+<div class="review-directory">
+    <section class="review-directory-hero" aria-labelledby="review-directory-title">
+        <div class="review-directory-hero-inner">
+            <div class="eyebrow"><span class="eyebrow-line"></span> EXPERIENCES THAT INFORM</div>
+            <h1 id="review-directory-title">Client <em>Reviews</em></h1>
+            <p class="review-directory-intro">Explore client experiences and find the confidence to take your next step.</p>
+            <form class="review-search" method="get" role="search">
+                <label class="review-search-label" for="review-search-input">Search reviews</label>
+                <div class="review-search-control">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                    <input id="review-search-input" type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search by review title" autocomplete="on">
+                    {% if request.GET.flagged %}<input type="hidden" name="flagged" value="{{ request.GET.flagged }}">{% endif %}
+                    <button class="button button-small" type="submit">Search <span aria-hidden="true">&rarr;</span></button>
+                </div>
+            </form>
+        </div>
+    </section>
+    <section class="review-directory-content" aria-label="Review search results">
+        <div class="review-directory-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> THE COMMUNITY</div><h2>Feedback from our clients</h2></div>
+            {% if is_paginated %}<p class="review-result-count">{{ page_obj.paginator.count }} review{{ page_obj.paginator.count|pluralize }}</p>{% endif %}
+        </div>
+        <div class="review-filter-row" aria-label="Review filters">
+            <span class="review-filter-label">Show:</span>
+            <a class="review-filter-chip{% if not request.GET.flagged %} is-active{% endif %}" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}{% endif %}">All reviews</a>
+            <a class="review-filter-chip{% if request.GET.flagged == 'normal' %} is-active{% endif %}" href="?flagged=normal{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}">Normal</a>
+            <a class="review-filter-chip{% if request.GET.flagged == 'flagged' %} is-active{% endif %}" href="?flagged=flagged{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}">Flagged</a>
+            {% if request.GET.q or request.GET.flagged %}<a class="review-clear-filters" href="{{ request.path }}">Clear filters</a>{% endif %}
+        </div>
+        <div class="review-results">
+            {% for review in review_list %}
+                <article class="review-card">
+                    <div class="review-card-top">
+                        <a class="review-card-title" href="{% url 'review-details' review.pk %}"><h3>{{ review.title }}</h3></a>
+                        <div class="review-rating" aria-label="Rating: {{ review.rating }} out of 6"><span aria-hidden="true">&#9733;</span><strong>{{ review.rating }}</strong><span class="rating-out-of">/ 6</span></div>
+                    </div>
+                    <div class="review-card-meta"><span>By {{ review.author.user.first_name }} {{ review.author.user.last_name }}</span><span class="review-meta-divider" aria-hidden="true"></span><time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'F j, Y' }}</time>{% if review.is_flagged %}<span class="review-status review-status-flagged">Flagged</span>{% endif %}</div>
+                    <p class="review-card-preview">{{ review.content|truncatechars:180 }}</p>
+                    <a class="review-read-more" href="{% url 'review-details' review.pk %}">Read review <span aria-hidden="true">&rarr;</span></a>
+                </article>
+            {% empty %}
+                <div class="review-empty-state"><span class="review-empty-mark" aria-hidden="true">&#9734;</span><h3>No reviews found</h3><p>Try a different search or filter to explore client feedback.</p>{% if request.GET.q or request.GET.flagged %}<a class="text-link" href="{{ request.path }}">Clear your filters <span aria-hidden="true">&rarr;</span></a>{% endif %}</div>
+            {% endfor %}
+            {% if is_paginated %}
+                <nav class="review-pagination" aria-label="Review pages">
+                    {% if page_obj.has_previous %}<a class="review-page-control" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.flagged %}&amp;flagged={{ request.GET.flagged|urlencode }}{% endif %}" aria-label="Previous page">&larr; <span>Previous</span></a>{% else %}<span class="review-page-control is-disabled" aria-disabled="true">&larr; <span>Previous</span></span>{% endif %}
+                    <div class="review-page-numbers">{% for page_number in page_obj.paginator.page_range %}{% if page_number == page_obj.number %}<span class="review-page-number is-current" aria-current="page">{{ page_number }}</span>{% else %}<a class="review-page-number" href="?page={{ page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.flagged %}&amp;flagged={{ request.GET.flagged|urlencode }}{% endif %}" aria-label="Page {{ page_number }}">{{ page_number }}</a>{% endif %}{% endfor %}</div>
+                    {% if page_obj.has_next %}<a class="review-page-control" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.flagged %}&amp;flagged={{ request.GET.flagged|urlencode }}{% endif %}" aria-label="Next page"><span>Next</span> &rarr;</a>{% else %}<span class="review-page-control is-disabled" aria-disabled="true"><span>Next</span> &rarr;</span>{% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}
