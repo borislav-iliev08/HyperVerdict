@@ -167,3 +167,9 @@ class EditProfileForm(forms.ModelForm):
         return city
 class ProfileDeleteForm(DisabledFormMixin,EditProfileForm):
     ...
+
+
+class ProfileBaseUserDeleteForm(DisabledFormMixin, forms.ModelForm):
+    class Meta:
+        model = ProfileBaseUser
+        fields = ['email', 'first_name', 'last_name', 'role']

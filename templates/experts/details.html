@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load tags %}
 {% block title %}{{ listing.title }} | HyperVerdict{% endblock %}
 {% block content %}
 <section class="auth-page expert-detail-page">
@@ -44,6 +45,19 @@
             </div>
         </section>
 
+        <div class="expert-detail-rating-summary" aria-live="polite">
+            {% if listing.review_count %}
+                <div class="expert-detail-rating-stars" aria-label="Average rating {{ listing.average_rating|floatformat:1 }} out of 6">
+                    {% for star in "123456" %}
+                        {% if forloop.counter <= listing.average_rating %}<span aria-hidden="true">&#9733;</span>{% else %}<span class="is-empty" aria-hidden="true">&#9734;</span>{% endif %}
+                    {% endfor %}
+                </div>
+                <strong>{{ listing.average_rating|floatformat:1 }} / 6</strong>
+                <span class="expert-detail-rating-count">{{ listing.review_count }} review{{ listing.review_count|pluralize }}</span>
+            {% else %}
+                <span class="expert-detail-rating-none">No ratings yet</span>
+            {% endif %}
+        </div>
         <section id="client-reviews" class="expert-detail-reviews" aria-labelledby="client-reviews-title">
             <h2 id="client-reviews-title" class="profile-group-title">Client Reviews</h2>
             <div class="expert-detail-reviews-row" aria-live="polite">
@@ -53,9 +67,9 @@
                             <a href="{% url 'review-details' review.pk %}">{{ review.title }}</a>
                             <span class="expert-detail-review-rating" aria-label="Rating: {{ review.rating }} out of 6"><span aria-hidden="true">&#9733;</span>{{ review.rating }}/6</span>
                         </div>
-                        <p class="expert-detail-review-content">{{ review.content|truncatechars:110 }}</p>
+                        <p class="expert-detail-review-content">{{ review.content|truncatechars:20 }}</p>
                         <div class="expert-detail-review-meta">
-                            <span>{{ review.author.user.get_full_name|default:review.author.user.email }}</span>
+                            <span>{{ review.author.user.form_user_name|default:review.author.user.email }}</span>
                             <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'M j, Y' }}</time>
                         </div>
                     </article>
@@ -68,7 +82,10 @@
         <nav class="expert-detail-actions" aria-label="Listing actions">
             <a class="button button-outline" href="{% url 'profile' listing.profile.user.pk %}">View account profile <span aria-hidden="true">&#8599;</span></a>
             {% if request.user.is_authenticated and request.user.role != 'Professional' %}
-                <a class="button expert-leave-review-button" href={% url 'review-create' listing.pk %}>Leave a Review <span aria-hidden="true">&#8595;</span></a>
+                {% has_review listing request.user as user_has_review %}
+                {% if not user_has_review %}
+                    <a class="button expert-leave-review-button" href="{% url 'review-create' listing.pk %}">Leave a Review <span aria-hidden="true">&#8595;</span></a>
+                {% endif %}
             {% endif %}
             {% if request.user.is_authenticated and request.user.pk == listing.profile.user.pk %}
                 <a class="button" href="{% url 'expert-edit' listing.pk %}">Edit listing</a>

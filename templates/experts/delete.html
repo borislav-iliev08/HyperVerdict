@@ -1,21 +1,15 @@
 {% extends 'base.html' %}
 {% block title %}Delete expert listing | HyperVerdict{% endblock %}
 {% block content %}
-<section class="delete-confirm-page expert-listing-delete-page" aria-labelledby="delete-confirm-title">
-    <article class="delete-confirm-card">
-        <div class="delete-warning-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg>
-        </div>
-        <p class="delete-confirm-eyebrow">LISTING MANAGEMENT</p>
-        <h1 id="delete-confirm-title">Delete This Listing?</h1>
-        <p class="delete-confirm-description">You are about to remove <strong>{{ listing.title }}</strong> from the experts directory.</p>
-        <p class="delete-confirm-warning">This removes the listing and its specialization assignments. Your account and profile will remain.</p>
 
-        <form method="post" class="delete-confirm-actions">
-            {% csrf_token %}
-            <button type="submit" class="delete-confirm-button delete-confirm-submit">Confirm Delete</button>
-            <a class="delete-confirm-button delete-confirm-cancel" href="{% url 'expert-details' listing.pk %}">Keep Listing</a>
-        </form>
-    </article>
+<section class="delete-confirm-page expert-listing-delete-page" aria-labelledby="delete-confirm-title">     <article class="delete-confirm-card">         <div class="delete-warning-icon" aria-hidden="true">             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg>         </div>         <p class="delete-confirm-eyebrow">LISTING MANAGEMENT</p>         <h1 id="delete-confirm-title">Delete This Listing?</h1>         <p class="delete-confirm-description">You are about to remove <strong>{{ listing.title }}</strong> from the experts directory.</p>         <p class="delete-confirm-warning">This action cannot be undone. Your listing, associated specializations and reviews will be permanently removed. Your account and profile will remain unaffected.</p>
+
+    <form method="post" class="delete-confirm-actions">
+        {% csrf_token %}
+        <button type="submit" class="delete-confirm-button delete-confirm-submit">Confirm Delete</button>
+        <a class="delete-confirm-button delete-confirm-cancel" href="{% url 'expert-details' listing.pk %}">Keep Listing</a>
+    </form>
+</article>
+
 </section>
 {% endblock %}

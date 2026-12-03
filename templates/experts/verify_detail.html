@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load filters %}
+{% block title %}Verify {{ listing.title }} | HyperVerdict{% endblock %}
+{% block content %}
+<section class="expert-verify-page" aria-labelledby="verify-listing-title">
+    <div class="expert-verify-content">
+        <a class="expert-verify-back" href="{% url 'expert-verify-list' %}"><span aria-hidden="true">&#8592;</span> Back to listings</a>
+        <header class="expert-verify-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ADMINISTRATION</div>
+            <h1 id="verify-listing-title">{{ listing.title }}</h1>
+            <p>Verification review for {{ listing.profile.user|form_user_name }}.</p>
+        </header>
+
+        <div class="expert-verify-detail-grid">
+            <section class="expert-verify-detail-card" aria-labelledby="verification-details-title">
+                <div class="expert-verify-detail-card-heading">
+                    <h2 id="verification-details-title">Listing details</h2>
+                    {% if listing.is_verified %}
+                        <span class="expert-verify-status is-verified"><span aria-hidden="true">&#10003;</span> Verified</span>
+                    {% else %}
+                        <span class="expert-verify-status">Pending verification</span>
+                    {% endif %}
+                </div>
+                <dl class="expert-verify-details">
+                    <div><dt>Professional</dt><dd>{{ listing.profile.user|form_user_name }}</dd></div>
+                    <div><dt>City</dt><dd>{{ listing.city }}</dd></div>
+                    <div><dt>Experience</dt><dd>{{ listing.experience_years }} year{{ listing.experience_years|pluralize }}</dd></div>
+                    <div><dt>Consultation price</dt><dd>{{ listing.consultation_price }}</dd></div>
+                    <div class="expert-verify-detail-wide expert-verify-specializations"><dt>Specializations</dt><dd>{% for specialization in listing.specialization.all %}<span class="expert-specialization-chip">{{ specialization.name }}</span>{% empty %}No specializations listed{% endfor %}</dd></div>
+                    <div class="expert-verify-detail-wide"><dt>Description</dt><dd>{{ listing.description|linebreaksbr }}</dd></div>
+                </dl>
+                {% if not listing.is_verified %}
+                    <form class="expert-verify-action" method="post">
+                        {% csrf_token %}
+                        <button class="button" type="submit">Verify Listing <span aria-hidden="true">&#10003;</span></button>
+                    </form>
+                {% endif %}
+            </section>
+
+            <section class="expert-verify-proof-card" aria-labelledby="proof-title">
+                <div class="expert-verify-detail-card-heading">
+                    <h2 id="proof-title">Proof of education</h2>
+                    {% if listing.proof_of_education %}<a class="expert-verify-open-proof" href="{{ listing.proof_of_education.url }}" target="_blank" rel="noopener">Open original <span aria-hidden="true">&#8599;</span></a>{% endif %}
+                </div>
+                {% if listing.proof_of_education %}
+                    {% if proof_is_pdf %}
+                        <iframe class="expert-verify-document-pdf" src="{{ listing.proof_of_education.url }}" title="Proof of education for {{ listing.title }}"></iframe>
+                    {% elif proof_is_image %}
+                        <img class="expert-verify-document-image" src="{{ listing.proof_of_education.url }}" alt="Proof of education for {{ listing.title }}">
+                    {% else %}
+                        <div class="expert-verify-proof-fallback">Preview is not available for this file type. Use the Open original link to review the document.</div>
+                    {% endif %}
+                {% else %}
+                    <div class="expert-verify-proof-fallback">No proof of education uploaded.</div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</section>
+{% endblock %}

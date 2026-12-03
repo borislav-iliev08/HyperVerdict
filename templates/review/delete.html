@@ -7,7 +7,11 @@
         <div class="eyebrow"><span class="eyebrow-line"></span> REMOVE FEEDBACK</div>
         <h1 id="delete-review-title">Delete this review?</h1>
         <p class="review-delete-copy">You’re about to permanently delete <strong>“{{ object.title }}”</strong>. This can’t be undone.</p>
-        <form method="post" class="review-delete-actions">{% csrf_token %}<button class="button review-delete-button" type="submit">Delete review</button><a class="button button-outline" href="{% url 'review-details' object.pk %}">Keep my review</a></form>
+        <form method="post" class="review-delete-actions">
+            {% csrf_token %}
+            <button class="button review-delete-button" type="submit">Delete review</button>
+            <a class="button button-outline" href="{% url 'review-details' object.pk %}">Keep my review</a>
+        </form>
     </article>
 </section>
 {% endblock %}

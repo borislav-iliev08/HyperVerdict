@@ -14,4 +14,4 @@ class Review(models.Model):
     experts_listing = models.ForeignKey(ExpertsListing,on_delete=models.CASCADE,related_name='reviews')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    is_flagged = models.BooleanField(default=False)
+    is_flagged = models.BooleanField(default=False,editable=False)

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Verify Listings | HyperVerdict{% endblock %}
+{% load filters %}
+{% block content %}
+<section class="expert-verify-page" aria-labelledby="verify-listings-title">
+    <div class="expert-verify-content">
+        <header class="expert-verify-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ADMINISTRATION</div>
+            <h1 id="verify-listings-title">Verify listings</h1>
+            <p>Review submitted proof of education and manage listing verification.</p>
+        </header>
+
+        <div class="expert-verify-list">
+            {% for listing in listing_list %}
+                <article class="expert-verify-card">
+                    <div class="expert-verify-card-main">
+                        <div>
+                            <h2><a href="{% url 'expert-details' listing.pk %}">{{ listing.title }}</a></h2>
+                            <p>{{ listing.profile.user|form_user_name }} <span aria-hidden="true">&middot;</span> {{ listing.city }}</p>
+                        </div>
+                        {% if listing.is_verified %}
+                            <span class="expert-verify-status is-verified"><span aria-hidden="true">&#10003;</span> Verified</span>
+                        {% else %}
+                            <span class="expert-verify-status">Pending verification</span>
+                        {% endif %}
+                    </div>
+                    <div class="expert-verify-card-actions">
+                        {% if listing.proof_of_education %}
+                            <a class="button button-outline button-small" href="{% url 'expert-verify-details' listing.pk %}">Show Proof <span aria-hidden="true">&#8594;</span></a>
+                        {% else %}
+                            <span class="expert-verify-no-proof">No proof of education uploaded</span>
+                        {% endif %}
+                    </div>
+
+                </article>
+            {% empty %}
+                <div class="expert-verify-empty">
+                    <span class="expert-verify-empty-icon" aria-hidden="true">&#10003;</span>
+                    <h2>No listings to review</h2>
+                    <p>Expert listings will appear here when they are submitted.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if is_paginated %}
+            <nav class="expert-pagination" aria-label="Verification list pages">
+                {% if page_obj.has_previous %}<a class="expert-page-control" href="?page={{ page_obj.previous_page_number }}">&larr; <span>Previous</span></a>{% else %}<span class="expert-page-control is-disabled" aria-disabled="true">&larr; <span>Previous</span></span>{% endif %}
+                <span class="expert-result-count">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}<a class="expert-page-control" href="?page={{ page_obj.next_page_number }}"><span>Next</span> &rarr;</a>{% else %}<span class="expert-page-control is-disabled" aria-disabled="true"><span>Next</span> &rarr;</span>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

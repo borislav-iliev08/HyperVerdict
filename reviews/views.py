@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
+
 from django.views.generic import ListView, DetailView, UpdateView, CreateView, DeleteView
 
 from experts.models import ExpertsListing
@@ -27,7 +28,7 @@ class ReviewListView(ListView):
 
         if flagged == 'flagged':
             query = query.filter(is_flagged=True)
-        elif flagged == 'normal':
+        elif flagged != 'all':
             query = query.filter(is_flagged=False)
 
         return query.order_by('-created_at')
@@ -63,6 +64,7 @@ class ReviewCreateView(LoginRequiredMixin,IsProfileClient,CreateView):
     template_name = 'review/create.html'
     success_url = reverse_lazy('review-list')
 
+
     def form_valid(self, form):
         saved_listing = get_object_or_404(ExpertsListing,pk=self.kwargs['pk'])
 
@@ -86,18 +88,17 @@ class ReviewCreateView(LoginRequiredMixin,IsProfileClient,CreateView):
 
 
 
-class ReviewDeleteView(LoginRequiredMixin,DeleteView):
+class ReviewDeleteView(LoginRequiredMixin, DeleteView):
     model = Review
     form_class = ReviewDeleteForm
+    context_object_name = 'review'
     template_name = 'review/delete.html'
     success_url = reverse_lazy('review-list')
 
     def get_queryset(self):
-        return (
-            super()
-            .get_queryset()
-            .filter(author=self.request.user.profile)
-            .select_related('author')
-        )
+        return super().get_queryset().filter(author=self.request.user.profile).select_related('author')
 
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return self.form_valid(None)
 

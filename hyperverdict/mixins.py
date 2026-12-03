@@ -17,8 +17,20 @@ class IsProfileClient(AccessMixin):
 
 
 class DisabledFormMixin:
-    def __init__(self,*args,**kwargs):
-        super().__init__(*args,**kwargs)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.widget.attrs['disabled'] = 'disabled'
+            field.disabled = True
+            field.required = False
             field.widget.attrs['readonly'] = 'readonly'
+
+    class DisabledFormMixin:
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            for field in self.fields.values():
+                field.disabled = True
+                field.required = False
+                field.widget.attrs['readonly'] = 'readonly'
+
+        def clean(self):
+            return self.cleaned_data

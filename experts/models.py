@@ -1,7 +1,8 @@
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, FileExtensionValidator
 from django.db import models
 
 from accounts.models import Profile
+from experts.valdators import file_size_validator, validate_file_content
 
 
 # Create your models here.
@@ -17,7 +18,7 @@ class ExpertsListing(models.Model):
     is_verified = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    proof_of_education = models.FileField()
+    proof_of_education = models.FileField(validators=[FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']),file_size_validator,validate_file_content])
 
 
 class Specializations(models.Model):

@@ -16,11 +16,13 @@
             </div>
             <h1 id="profile-title">{{ profile.user|form_user_name}}</h1>
             <span class="profile-role">{{ profile.user.get_role_display|default:profile.user.role }}</span>
-            <p class="profile-member">Member since {%  user_registered_at  profile%}</p>
-            {% if  profile|check_if_profile_is_completed  %}
-                 <p>Completed</p>
-            {% else %}
-                <p>Incompleted</p>
+            <p class="profile-member">Member since {% user_registered_at profile %}</p>
+            {% if request.user.profile.pk == profile.pk  %}
+                {% if  profile|check_if_profile_is_completed  %}
+                     <p>Completed</p>
+                {% else %}
+                    <p>Incompleted</p>
+                {% endif %}
             {% endif %}
         </header>
 

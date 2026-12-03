@@ -79,16 +79,23 @@
                 {% for expert in experts_listing %}
                     <article class="expert-card">
                         <div class="expert-card-main">
-                            <a class="expert-avatar-link" href="{% url 'profile' expert.profile.user.pk %}" aria-label="View {{ expert.profile.user.first_name }} {{ expert.profile.user.last_name }}'s profile">
+                            <a class="expert-avatar-link" href="{% url 'profile' expert.profile.user.pk %}" aria-label="View {{ expert.profile.user|form_user_name }}'s profile">
                                 {% if expert.profile.profile_picture %}
-                                    <img class="expert-avatar" src="{{ expert.profile.profile_picture.url }}" alt="Profile photo of {{ expert.profile.user.first_name }} {{ expert.profile.user.last_name }}">
+                                    <img class="expert-avatar" src="{{ expert.profile.profile_picture.url }}" alt="Profile photo of {{ expert.profile.user|form_user_name }}">
                                 {% else %}
                                     <img class="expert-avatar" src="{% static 'images/default-avatar.svg' %}" alt="Default profile avatar">
                                 {% endif %}
                             </a>
                             <div class="expert-card-identity">
                                 <a class="expert-card-kicker-link" href="{% url 'expert-details' expert.pk %}"><div class="expert-card-kicker">{{ expert.title }}</div></a>
-                                <h3><a href="{% url 'profile' expert.profile.user.pk %}">{{ expert.profile.user.first_name }} {{ expert.profile.user.last_name }}</a></h3>
+                                <h3>
+                                    <a href="{% url 'profile' expert.profile.user.pk %}">{{ expert.profile.user|form_user_name }}</a>
+                                    {% if expert.review_count %}
+                                        <span class="expert-card-name-rating" aria-label="Average rating {{ expert.average_rating|floatformat:1 }} out of 6"><span aria-hidden="true">&#9733;</span> {{ expert.average_rating|floatformat:1 }}/6</span>
+                                    {% else %}
+                                        <span class="expert-card-name-unrated">No ratings yet</span>
+                                    {% endif %}
+                                </h3>
                                 <div class="expert-card-meta">
                                     <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ expert.city }}</span>
                                     <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18m-11 0v2h4v-2"/></svg>{{ expert.experience_years }} year{{ expert.experience_years|pluralize }} experience</span>
@@ -118,7 +125,7 @@
                         </div>
                         <section class="expert-card-reviews" aria-label="Reviews for {{ expert.title }}">
                             <div class="expert-card-reviews-heading">
-                                <h4>Client Reviews</h4>
+                                <h4>Client Latest Review</h4>
                                 <span>{{ expert.review_count }} review{{ expert.review_count|pluralize }}</span>
                             </div>
                             {% for review in expert.latest_reviews %}

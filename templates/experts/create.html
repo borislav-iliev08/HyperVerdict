@@ -8,10 +8,10 @@
         <h1>Create Your Expert Listing</h1>
         <p class="auth-subtitle">Introduce your professional experience and help clients find the right expertise.</p>
 
-        <form method="post" class="auth-form profile-edit-form">
+        <form enctype="multipart/form-data" method="post" class="auth-form profile-edit-form">
             {% csrf_token %}
             {{ form }}
-            {{ form.errors }}
+            {{ form.error_messages }}
             <div class="profile-edit-actions">
                 <button type="submit" class="button auth-submit">Publish Listing <span aria-hidden="true">&rarr;</span></button>
                 <a class="profile-edit-cancel" href="{% url 'listing' %}">Cancel</a>

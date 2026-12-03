@@ -69,5 +69,9 @@ class ReviewCreateForm(ReviewBaseForm):
 class ReviewEditForm(ReviewBaseForm):
     ...
 
-class ReviewDeleteForm(DisabledFormMixin,ReviewBaseForm):
-    ...
+class ReviewDeleteForm(DisabledFormMixin, ReviewBaseForm):
+    class Meta:
+        model = Review
+        fields = ['title', 'content', 'rating']
+
+

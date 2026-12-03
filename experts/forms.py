@@ -1,9 +1,15 @@
+from pathlib import Path
+
 from django import forms
 from django.core.exceptions import ValidationError
 
 from experts.models import ExpertsListing
 from hyperverdict.mixins import DisabledFormMixin
 
+class ExpertsListingBaseForm(forms.ModelForm):
+    class Meta:
+        model = ExpertsListing
+        fields='__all__'
 
 class ExpertsListingsCreateForm(forms.ModelForm):
     class Meta:
@@ -14,7 +20,8 @@ class ExpertsListingsCreateForm(forms.ModelForm):
             'specialization',
             'experience_years',
             'consultation_price',
-            'city'
+            'city',
+            'proof_of_education',
         ]
 
 
@@ -24,7 +31,8 @@ class ExpertsListingsCreateForm(forms.ModelForm):
             'specialization':forms.CheckboxSelectMultiple(),
             'experience_years':forms.NumberInput(attrs={'placeholder':'How many years are you in the niche!'}),
             'consultation_price':forms.NumberInput(attrs={'step':0.01,'placeholder':'Consultation price.'}),
-            'city':forms.TextInput(attrs={'placeholder':'Which city do you provide your services in?'})
+            'city':forms.TextInput(attrs={'placeholder':'Which city do you provide your services in?'}),
+            'proof_of_education': forms.ClearableFileInput(attrs={'accept': '.pdf,.jpg,.jpeg,.png'}),
         }
 
         error_messages={
@@ -33,7 +41,8 @@ class ExpertsListingsCreateForm(forms.ModelForm):
             'specialization':{'required':'Please select at least one professional specialization!'},
             'experience_years':{'required':'Please enter your years of professional experience.'},
             'consultation_price':{'required':"Please enter your consultation price."},
-            'city':{'required':"Please enter your city of practice."}
+            'city':{'required':"Please enter your city of practice."},
+            'proof_of_education': {'required': 'Please upload proof of your professional education.'}
         }
 
         labels={
@@ -42,7 +51,13 @@ class ExpertsListingsCreateForm(forms.ModelForm):
             'specialization':'Professional Specializations',
             'experience_years':'Years of Experience',
             'consultation_price':'Consultation Price (€)',
-            'city':'City of Practice'
+            'city':'City of Practice',
+            'proof_of_education': 'Proof of Professional Education',
+        }
+        help_texts = {
+            'proof_of_education': (
+                'Upload a document or image proving your professional education. '
+                'Accepted formats: PDF, JPG, JPEG, PNG'),
         }
 
     def clean_consultation_price(self):
@@ -83,6 +98,18 @@ class ExpertsListingsCreateForm(forms.ModelForm):
 
         return city
 
+    def clean_proof_of_education(self):
+        proof_of_education = self.cleaned_data.get('proof_of_education')
+
+        allowed_extensions = {'.pdf', '.jpg', '.jpeg', '.png'}
+        extension = Path(proof_of_education.name).suffix.lower()
+        if extension not in allowed_extensions:
+            raise ValidationError('Only PDF, JPG, JPEG and PNG files are allowed.')
+
+
+
+        return proof_of_education
+
 
 class ExpertsListingsEditForm(ExpertsListingsCreateForm):
     class Meta(ExpertsListingsCreateForm.Meta):
@@ -94,5 +121,14 @@ class ExpertsListingsEditForm(ExpertsListingsCreateForm):
             'city'
         ]
 
-class ExpertsListingDeleteForm(DisabledFormMixin,ExpertsListingsEditForm):
-    ...
+class ExpertsListingDeleteForm(DisabledFormMixin,ExpertsListingBaseForm):
+    class Meta(ExpertsListingBaseForm.Meta):
+        fields = [
+            'title',
+            'description',
+            'specialization',
+            'experience_years',
+            'consultation_price',
+            'city',
+            'proof_of_education',
+        ]

@@ -1,10 +1,22 @@
 {% extends 'base.html' %}
+{% load filters %}
 {% block title %}{{ object.title }} | HyperVerdict{% endblock %}
 {% block content %}
 <section class="auth-page review-detail-page">
     <article class="auth-card review-detail-card" aria-labelledby="review-title">
         <a class="review-back-link" href="{% url 'review-list' %}">← All reviews</a>
-        <header class="review-detail-heading"><div class="eyebrow"><span class="eyebrow-line"></span> COMMUNITY REVIEW</div><div class="review-rating review-rating-large" aria-label="Rating: {{ object.rating }} out of 6"><span aria-hidden="true">★</span> {{ object.rating }} <small>/ 6</small></div><h1 id="review-title">{{ object.title }}</h1><p class="review-detail-byline">Shared by <strong>{{ object.author.user.get_full_name|default:object.author.user.email }}</strong><span aria-hidden="true">·</span><time datetime="{{ object.created_at|date:'c' }}">{{ object.created_at|date:'F j, Y' }}</time></p></header>
+        <header class="review-detail-heading">
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span> COMMUNITY REVIEW</div>
+            <div class="review-rating review-rating-large" aria-label="Rating: {{ object.rating }} out of 6">
+                <span aria-hidden="true">★</span> {{ object.rating }} <small>/ 6</small></div><h1 id="review-title">{{ object.title }}</h1>
+            <p class="review-detail-byline">Shared by <strong><a href ={% url 'profile' object.author.pk %}>{{ object.author.user|form_user_name}}</a></strong><span aria-hidden="true">·</span>
+                For <strong><a href={% url 'expert-details' object.experts_listing.pk %}>{{ object.experts_listing.title }}</a></strong>
+                    <time datetime="{{ object.created_at|date:'c' }}">
+                        {{ object.created_at|date:'F j, Y' }}
+                    </time>
+            </p>
+        </header>
         <div class="review-detail-content">{{ object.content|linebreaksbr }}</div>
         {% if object.updated_at != object.created_at %}<p class="review-updated">Updated {{ object.updated_at|date:'M j, Y' }}</p>{% endif %}
         <nav class="review-detail-actions" aria-label="Review actions">{% if request.user.is_authenticated and request.user.profile == object.author %}<a class="button button-outline" href="{% url 'review-edit' object.pk %}">Edit review</a><a class="button review-delete-button" href="{% url 'review-delete' object.pk %}">Delete review</a>{% endif %}<a class="review-back-link" href="{% url 'review-list' %}">Browse more reviews <span aria-hidden="true">→</span></a></nav>

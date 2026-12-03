@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0B1424">
+    <title>429 &mdash; Too Many Requests | HyperVerdict</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=429-page">
+</head>
+<body class="system-error-body">
+    <main class="system-error-page error-429" aria-labelledby="error-title">
+        <a class="brand system-error-brand" href="{% url 'home' %}" aria-label="HyperVerdict homepage"><span class="brand-mark">H</span><span>Hyper<span class="brand-accent">Verdict</span></span></a>
+        <section class="system-error-layout">
+            <div class="system-error-copy">
+                <p class="eyebrow"><span class="eyebrow-line"></span> A BRIEF PAUSE</p>
+                <h1 id="error-title">429 <span>Too Many Requests</span></h1>
+                <p class="system-error-description">We received too many requests in a short time. Please wait a moment before trying again.</p>
+                <p class="system-error-reassurance">Your account and information remain secure.</p>
+                <div class="system-error-actions">
+                    <a class="button system-error-primary" href="{% url 'home' %}">Return to Homepage <span aria-hidden="true">&rarr;</span></a>
+                    <button class="button button-outline system-error-secondary" type="button" onclick="if (history.length > 1) { history.back(); } else { window.location.href = this.dataset.home; }" data-home="{% url 'home' %}">Go Back</button>
+                </div>
+                <p class="system-error-footnote">Give it a little time, then return to the page and continue.</p>
+            </div>
+            <div class="system-error-art error-art-429" aria-hidden="true">
+                <div class="error-art-glow"></div>
+                <div class="error-art-orbit error-art-orbit-one"></div>
+                <div class="error-art-orbit error-art-orbit-two"></div>
+                <div class="service-status-card">
+                    <div class="status-card-top"><span class="status-card-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>HYPERVERDICT <i></i></span></div>
+                    <div class="status-signal"><span></span><span></span><span></span><span></span><span></span></div>
+                    <p class="status-label">REQUESTS TEMPORARILY PAUSED</p>
+                    <h2>Take a breath.<br><strong>We’ll be ready.</strong></h2>
+                    <div class="status-card-bottom"><span class="status-indicator"></span> SECURE ACCESS PROTECTED</div>
+                </div>
+                <span class="error-art-note error-art-note-top">CALM, SECURE ACCESS <b>&middot;</b></span>
+                <span class="error-art-note error-art-note-bottom"><i></i> PLEASE WAIT A MOMENT</span>
+            </div>
+        </section>
+        <div class="system-error-bottom"><span>HYPERVERDICT</span><span>Built on trust. Designed for clarity.</span></div>
+    </main>
+</body>
+</html>

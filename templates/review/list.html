@@ -12,7 +12,10 @@
                 <div class="review-search-control">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
                     <input id="review-search-input" type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search by review title" autocomplete="on">
-                    {% if request.GET.flagged %}<input type="hidden" name="flagged" value="{{ request.GET.flagged }}">{% endif %}
+                    {% if request.GET.flagged %}
+                        <input type="hidden" name="flagged" value="{{ request.GET.flagged}}">
+
+                    {% endif %}
                     <button class="button button-small" type="submit">Search <span aria-hidden="true">&rarr;</span></button>
                 </div>
             </form>
@@ -23,14 +26,22 @@
             <div><div class="eyebrow"><span class="eyebrow-line"></span> THE COMMUNITY</div><h2>Feedback from our clients</h2></div>
             {% if is_paginated %}<p class="review-result-count">{{ page_obj.paginator.count }} review{{ page_obj.paginator.count|pluralize }}</p>{% endif %}
         </div>
-        <div class="review-filter-row" aria-label="Review filters">
-            <span class="review-filter-label">Show:</span>
-            <a class="review-filter-chip{% if not request.GET.flagged %} is-active{% endif %}" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}{% endif %}">All reviews</a>
-            <a class="review-filter-chip{% if request.GET.flagged == 'normal' %} is-active{% endif %}" href="?flagged=normal{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}">Normal</a>
-            <a class="review-filter-chip{% if request.GET.flagged == 'flagged' %} is-active{% endif %}" href="?flagged=flagged{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}">Flagged</a>
-            {% if request.GET.q or request.GET.flagged %}<a class="review-clear-filters" href="{{ request.path }}">Clear filters</a>{% endif %}
-        </div>
-        <div class="review-results">
+        <div class="review-directory-grid">
+            <aside class="review-filter-panel" aria-labelledby="review-filter-title">
+                <div class="review-filter-panel-heading"><span class="expert-filter-icon" aria-hidden="true">&#9776;</span><h2 id="review-filter-title">Filter reviews</h2></div>
+                <form method="get" class="review-filter-form">
+                    {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+                    <label for="review-flagged-filter">Review type</label>
+                    <select id="review-flagged-filter" name="flagged">
+                        <option value="all" {% if request.GET.flagged == 'all' %}selected{% endif %}>All reviews</option>
+                        <option value="normal" {% if not request.GET.flagged or request.GET.flagged == 'normal' %}selected{% endif %}>Appropriate</option>
+                        <option value="flagged" {% if request.GET.flagged == 'flagged' %}selected{% endif %}>Inappropriate</option>
+                    </select>
+                    <button class="button review-filter-submit" type="submit">Apply filter</button>
+                    {% if request.GET.q or request.GET.flagged %}<a class="review-clear-filters" href="{{ request.path }}">Clear filters</a>{% endif %}
+                </form>
+            </aside>
+            <div class="review-results">
             {% for review in review_list %}
                 <article class="review-card">
                     <div class="review-card-top">
@@ -51,6 +62,7 @@
                     {% if page_obj.has_next %}<a class="review-page-control" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.flagged %}&amp;flagged={{ request.GET.flagged|urlencode }}{% endif %}" aria-label="Next page"><span>Next</span> &rarr;</a>{% else %}<span class="review-page-control is-disabled" aria-disabled="true"><span>Next</span> &rarr;</span>{% endif %}
                 </nav>
             {% endif %}
+            </div>
         </div>
     </section>
 </div>

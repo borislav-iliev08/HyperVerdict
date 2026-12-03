@@ -13,7 +13,7 @@ from hyperverdict import settings
 from hyperverdict.mixins import DisabledFormMixin
 
 logger = logging.getLogger(__name__)
-from accounts.forms import RegistrationProfileForm, EditProfileForm, ProfileDeleteForm
+from accounts.forms import RegistrationProfileForm, EditProfileForm, ProfileBaseUserDeleteForm
 from accounts.models import ProfileBaseUser, Profile
 
 
@@ -54,7 +54,7 @@ class DetailsProfileView(LoginRequiredMixin, DetailView):
 
 class DeleteProfileView(LoginRequiredMixin,DeleteView):
     model= ProfileBaseUser
-    form_class = ProfileDeleteForm
+    form_class = ProfileBaseUserDeleteForm
     template_name = 'accounts/delete.html'
     success_url = reverse_lazy('home')
 
@@ -62,6 +62,10 @@ class DeleteProfileView(LoginRequiredMixin,DeleteView):
         query = super().get_queryset()
         query = query.filter(pk=self.request.user.pk)
         return query
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return self.form_valid(None)
 
 
 class UpdateProfileView(LoginRequiredMixin,UpdateView):
