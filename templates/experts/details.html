@@ -25,7 +25,7 @@
                 <div class="profile-detail"><span class="profile-detail-label">City</span><span class="profile-detail-value">{{ listing.city }}</span></div>
                 <div class="profile-detail"><span class="profile-detail-label">Experience</span><span class="profile-detail-value">{{ listing.experience_years }} year{{ listing.experience_years|pluralize }}</span></div>
                 <div class="profile-detail"><span class="profile-detail-label">Consultation price</span><span class="profile-detail-value">{{ listing.consultation_price }}</span></div>
-                <div class="profile-detail"><span class="profile-detail-label">Category</span><span class="profile-detail-value">{% for specialization in listing.specialization.all %}{% if forloop.first %}{{ specialization.category }}{% endif %}{% endfor %}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">Category</span><span class="profile-detail-value">{% regroup listing.specialization.all|dictsort:'category' by category as specialization_categories %}{% for category in specialization_categories %}{{ category.grouper }}{% if not forloop.last %}, {% endif %}{% empty %}Not specified{% endfor %}</span></div>
             </div>
         </section>
 
@@ -81,6 +81,9 @@
 
         <nav class="expert-detail-actions" aria-label="Listing actions">
             <a class="button button-outline" href="{% url 'profile' listing.profile.user.pk %}">View account profile <span aria-hidden="true">&#8599;</span></a>
+            {% if request.user.is_authenticated and request.user.role == 'Customer'%}
+                <a class="button" href="{% url 'appointment-create' listing_pk=listing.pk %}">Make Appointment <span aria-hidden="true">&#8594;</span></a>
+            {% endif %}
             {% if request.user.is_authenticated and request.user.role != 'Professional' %}
                 {% has_review listing request.user as user_has_review %}
                 {% if not user_has_review %}

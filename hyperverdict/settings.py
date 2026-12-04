@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 import dotenv
+from django.views.defaults import ERROR_404_TEMPLATE_NAME, ERROR_500_TEMPLATE_NAME, ERROR_403_TEMPLATE_NAME
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -46,8 +47,7 @@ ALLOWED_HOSTS = [i.strip() for i in os.getenv('ALLOWED_HOSTS').split(',')]
 # Application definition
 PROJECT_APPS=[
     'accounts',
-    'api',
-    'appointments',
+    'appointments_api.apps.AppointmentsConfig',
     'communications',
     'experts',
     'reviews'
@@ -168,8 +168,12 @@ from kombu import Queue
 CELERY_TASK_QUEUES = (
     Queue('welcome'),
     Queue('others'),
-
+    Queue('api'),
 )
+ERROR_404_TEMPLATE_NAME = 'templates/404.html'
+ERROR_500_TEMPLATE_NAME = 'templates/500.html'
+ERROR_403_TEMPLATE_NAME = 'templates/403.html'
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

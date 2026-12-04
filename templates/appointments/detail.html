@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ appointment.subject }} | Appointment | HyperVerdict{% endblock %}
+{% block content %}
+<section class="expert-verify-page appointment-detail-page" aria-labelledby="appointment-detail-title">
+    <div class="expert-verify-content">
+        <nav class="appointment-detail-navigation" aria-label="Appointment navigation">
+            <a class="expert-verify-back" href="{% url 'appointment-list' %}"><span aria-hidden="true">&#8592;</span> Back to Appointments</a>
+            {% if appointment.expert_listing %}
+                <a class="expert-verify-back" href="{% url 'expert-details' appointment.expert_listing.pk %}"><span aria-hidden="true">&#8592;</span> Back to Expert Profile</a>
+            {% endif %}
+        </nav>
+
+        <header class="expert-verify-heading appointment-detail-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span> APPOINTMENT DETAILS</div>
+            <h1 id="appointment-detail-title">{{ appointment.subject }}</h1>
+            <p>Review the consultation details, client information and attached document.</p>
+        </header>
+
+        <div class="expert-verify-detail-grid appointment-detail-grid">
+            <section class="expert-verify-detail-card appointment-information-card" aria-labelledby="appointment-information-title">
+                <div class="expert-verify-detail-card-heading">
+                    <h2 id="appointment-information-title">Appointment information</h2>
+                    <span class="expert-verify-status{% if appointment.status == 'Confirmed' or appointment.status == 'Completed' %} is-verified{% elif appointment.status == 'Rejected' or appointment.status == 'Cancelled' %} review-status{% endif %}">{{ appointment.get_status_display }}</span>
+                </div>
+                <dl class="expert-verify-details">
+                    <div class="expert-verify-detail-wide"><dt>Subject</dt><dd>{{ appointment.subject }}</dd></div>
+                    <div class="expert-verify-detail-wide"><dt>Description</dt><dd>{{ appointment.description|linebreaksbr }}</dd></div>
+                    <div><dt>Appointment date</dt><dd>{{ appointment.start_at|date:'F j, Y' }}</dd></div>
+                    <div><dt>Start time</dt><dd>{{ appointment.start_at|date:'g:i A' }}</dd></div>
+                    <div><dt>End time</dt><dd>{{ appointment.end_at|date:'g:i A' }}</dd></div>
+                    <div><dt>Created</dt><dd>{{ appointment.created_at|date:'F j, Y · g:i A' }}</dd></div>
+                </dl>
+                {% if can_decide %}
+                    <div class="expert-verify-action appointment-decision-actions">
+                        <form method="post" action="{% url 'appointment-decision' appointment.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="Confirmed">
+                            <button class="button" type="submit">Confirm Appointment <span aria-hidden="true">&#10003;</span></button>
+                        </form>
+                        <form method="post" action="{% url 'appointment-decision' appointment.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="Rejected">
+                            <button class="button review-delete-button" type="submit">Reject Appointment <span aria-hidden="true">&#10005;</span></button>
+                        </form>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="expert-verify-detail-card appointment-client-card" aria-labelledby="client-information-title">
+                <div class="expert-verify-detail-card-heading">
+                    <h2 id="client-information-title">Client information</h2>
+                </div>
+                <dl class="expert-verify-details">
+                    <div><dt>Client</dt><dd>{{ appointment.client.user.first_name }} {{ appointment.client.user.last_name }}</dd></div>
+                    <div><dt>Email</dt><dd><a href="mailto:{{ appointment.client.user.email }}">{{ appointment.client.user.email }}</a></dd></div>
+                    {% if appointment.client.city %}<div><dt>City</dt><dd>{{ appointment.client.city }}</dd></div>{% endif %}
+                </dl>
+            </section>
+
+            <section class="expert-verify-proof-card appointment-document-card" aria-labelledby="appointment-document-title">
+                <div class="expert-verify-detail-card-heading">
+                    <h2 id="appointment-document-title">Attached document</h2>
+                    {% if appointment.document %}
+                        <div class="appointment-document-links">
+                            <a class="expert-verify-open-proof" href="{{ appointment.document.url }}" target="_blank" rel="noopener">Open original <span aria-hidden="true">&#8599;</span></a>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if appointment.document %}
+                    <p class="appointment-document-filename">{{ appointment.document.name }}</p>
+                    {% with document_suffix=appointment.document.name|lower|slice:'-4:' %}
+                        {% if document_suffix == '.pdf' %}
+                            <iframe class="expert-verify-document-pdf" src="{{ appointment.document.url }}" title="Appointment document: {{ appointment.document.name }}"></iframe>
+                        {% elif document_suffix == '.jpg' or document_suffix == '.png' %}
+                            <img class="expert-verify-document-image" src="{{ appointment.document.url }}" alt="Appointment document preview: {{ appointment.document.name }}">
+                        {% else %}
+                            {% with jpeg_suffix=appointment.document.name|lower|slice:'-5:' %}
+                                {% if jpeg_suffix == '.jpeg' %}
+                                    <img class="expert-verify-document-image" src="{{ appointment.document.url }}" alt="Appointment document preview: {{ appointment.document.name }}">
+                                {% else %}
+                                    <div class="expert-verify-proof-fallback">Preview is unavailable for this file type. Use Open original to view the document.</div>
+                                {% endif %}
+                            {% endwith %}
+                        {% endif %}
+                    {% endwith %}
+                {% else %}
+                    <div class="expert-verify-proof-fallback">No document was attached to this appointment.</div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</section>
+{% endblock %}

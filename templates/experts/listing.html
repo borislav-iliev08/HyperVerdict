@@ -9,7 +9,7 @@
         <div class="expert-directory-hero-inner">
 
             <h1 id="directory-title">Find Your <em>Expert</em></h1>
-            <p class="expert-directory-intro">Browse legal and real estate experts, explore their specialties, and connect with the right professional.</p>
+            <p class="expert-directory-intro">Browse legal, real estate and programming experts, explore their specialties, and connect with the right professional.</p>
 
             <form class="expert-search" method="get" role="search">
                 <label class="expert-search-label" for="expert-search-input">Search professionals</label>
@@ -63,6 +63,7 @@
                     <select id="expert-category" name="category">
                         <option value="" {% if not request.GET.category %}selected{% endif %}>All categories</option>
                         <option value="Legal" {% if request.GET.category == 'Legal' %}selected{% endif %}>Legal</option>
+                        <option value="Programming" {% if request.GET.category == 'Programming' %}selected{% endif %}>Programming</option>
                         <option value="Real Estate" {% if request.GET.category == 'Real Estate' %}selected{% endif %}>Real Estate</option>
                     </select>
                     <button class="button expert-filter-submit" type="submit">Apply category</button>

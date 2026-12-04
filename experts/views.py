@@ -8,7 +8,7 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView, D
 from experts.forms import ExpertsListingsCreateForm, ExpertsListingsEditForm, ExpertsListingDeleteForm
 from experts.models import ExpertsListing
 from reviews.models import Review
-from experts.utils import enqueue_listing_email
+from experts.utils import enqueue_listing_email, enqueue_verify_email
 from hyperverdict.mixins import IsProfileProfessional
 from experts.tasks import send_listing_verified_email
 
@@ -160,5 +160,5 @@ class ListingVerifyDetailView(LoginRequiredMixin,UserPassesTestMixin,DetailView)
             if not listing.is_verified:
                 listing.is_verified = True
                 listing.save(update_fields=['is_verified'])
-                transaction.on_commit(lambda: send_listing_verified_email.delay(listing.pk))
+                transaction.on_commit(lambda: enqueue_verify_email(listing_id=listing.pk))
         return redirect('expert-verify-list')

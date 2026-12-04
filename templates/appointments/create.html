@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load rest_framework %}
+{% block title %}Make an Appointment | HyperVerdict{% endblock %}
+{% block content %}
+<section class="auth-page review-form-page appointment-form-page">
+    <article class="auth-card review-form-card appointment-form-card" aria-labelledby="appointment-form-title">
+        {% if listing %}
+            <a class="review-back-link appointment-expert-back" href="{% url 'expert-details' listing.pk %}">&larr; Back to {{ listing.title }}</a>
+            <div class="appointment-listing-summary">
+                <span class="eyebrow"><span class="eyebrow-line"></span> APPOINTMENT REQUEST</span>
+                <h2>{{ listing.title }}</h2>
+                <p>{{ listing.profile.user.first_name }} {{ listing.profile.user.last_name }}</p>
+            </div>
+        {% endif %}
+
+        <header class="review-form-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span> START A CONVERSATION</div>
+            <h1 id="appointment-form-title">Make an Appointment</h1>
+            <p>Choose a date to view open consultation times, then share a few details so the professional can prepare.</p>
+        </header>
+
+        <form method="get" action="{{ request.path }}" class="review-form appointment-date-check">
+            <div class="review-field">
+                <label for="availability-date">Appointment date</label>
+                <input id="availability-date" type="date" name="availability_date" value="{{ selected_date }}" min="{% now 'Y-m-d' %}" required>
+            </div>
+            <button type="submit" class="button appointment-check-button">Check Availability <span aria-hidden="true">&rarr;</span></button>
+        </form>
+
+        {% if selected_date or request.method == 'POST' %}
+            {% if selected_date %}
+                <div class="appointment-selected-date" aria-live="polite">
+                    <span>Selected date</span>
+                    <strong>{{ selected_date }}</strong>
+                </div>
+            {% endif %}
+
+            {% if not available_slots %}
+                <p class="appointment-no-slots" role="status">No appointment times are available for this date. Please choose another date.</p>
+            {% endif %}
+
+            <form method="post" action="{{ request.path }}" enctype="multipart/form-data" class="auth-form review-form appointment-form">
+                {% csrf_token %}
+                {% if request.method == 'POST' and serializer.errors.non_field_errors %}<div class="form-errors" role="alert">{{ serializer.errors.non_field_errors }}</div>{% endif %}
+                {% for field in serializer %}
+                    <div class="review-field{% if field.name == 'appointment_date' %} appointment-hidden-date-field{% endif %}">
+                        {% if field.name == 'appointment_date' %}
+                            <input type="hidden" name="{{ field.name }}" value="{{ selected_date|default:field.value }}">
+                            {% if field.errors %}<div class="review-field-errors" role="alert">{{ field.errors }}</div>{% endif %}
+                        {% elif field.name == 'slot' %}
+                            <label for="id_{{ field.name }}">Available appointment hours{% if field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>
+                            {% if available_slots %}
+                                <select name="{{ field.name }}" id="id_{{ field.name }}" required>
+                                    <option value="">Select an available hour</option>
+                                    {% for value, label in available_slots.items %}
+                                        <option value="{{ value }}"{% if field.value == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <span class="helptext">No time slots are available for this date.</span>
+                            {% endif %}
+                            {% if field.errors %}<div class="review-field-errors" role="alert">{{ field.errors }}</div>{% endif %}
+                        {% else %}
+                            {% render_field field style=field.style %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                {% if available_slots %}
+                    <button class="button auth-submit" type="submit">Make Appointment <span aria-hidden="true">&rarr;</span></button>
+                {% endif %}
+            </form>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

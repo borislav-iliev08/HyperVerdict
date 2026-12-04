@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load filters %}
+{% block title %}My Appointments | HyperVerdict{% endblock %}
+{% block content %}
+<section class="appointment-calendar-page">
+    <div class="appointment-calendar-shell">
+        <header class="appointment-calendar-heading">
+            <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> YOUR SCHEDULE</div>
+                <h1>{{ month_name }} <span>{{ year }}</span></h1>
+                <p>Keep track of your consultations and upcoming conversations.</p>
+            </div>
+            <div class="appointment-calendar-key" aria-label="Calendar legend">
+                <span><i class="calendar-key-dot calendar-key-today"></i>Today</span>
+                <span><i class="calendar-key-dot calendar-key-booked"></i>Has appointments</span>
+            </div>
+        </header>
+
+        <section class="appointment-calendar-panel" aria-label="{{ month_name }} {{ year }} appointment calendar">
+            <div class="appointment-calendar-scroll">
+                <div class="appointment-calendar-grid">
+                    <div class="appointment-weekday">Monday</div><div class="appointment-weekday">Tuesday</div><div class="appointment-weekday">Wednesday</div><div class="appointment-weekday">Thursday</div><div class="appointment-weekday">Friday</div><div class="appointment-weekday">Saturday</div><div class="appointment-weekday">Sunday</div>
+                    {% for week in calendar_weeks %}
+                        {% for day in week %}
+                            <article class="appointment-day{% if not day.is_current_month %} is-outside-month{% endif %}{% if day.is_today %} is-today{% endif %}{% if day.appointments_api %} has-appointments{% endif %}" aria-label="{{ day.date|date:'l, F j' }}{% if day.is_today %}, today{% endif %}">
+                                <div class="appointment-day-heading">
+                                    <time datetime="{{ day.date|date:'Y-m-d' }}" class="appointment-day-number">{{ day.date|date:'j' }}</time>
+                                    {% regroup day.appointments_api|dictsort:'status' by status as day_appointments_by_status %}
+                                    {% for status_group in day_appointments_by_status %}
+                                        {% if status_group.grouper != 'Rejected' %}<span class="appointment-day-count" aria-label="{{ status_group.list|length }} {{ status_group.grouper|lower }} appointment{{ status_group.list|length|pluralize }}">{{ status_group.list|length }}</span>{% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% for appointment in day.appointments_api %}
+                                    {% if appointment.status != 'Rejected' %}
+                                    <a class="calendar-appointment" href="{% url 'appointment-detail' appointment.pk %}" aria-label="{{ appointment.subject }}, {{ appointment.start_at|date:'g:i A' }}, {{ appointment.status }}">
+                                        <time class="calendar-appointment-time" datetime="{{ appointment.start_at|date:'c' }}">{{ appointment.start_at|date:'g:i A' }}–{{ appointment.end_at|date:'g:i A' }}</time>
+                                        <span class="calendar-appointment-subject">{{ appointment.subject }}</span>
+                                        <span class="appointment-status status-{{ appointment.status|lower }}">{{ appointment.status }}</span>
+                                    </a>
+                                    {% endif %}
+                                {% empty %}
+                                    <span class="appointment-day-empty" aria-hidden="true"></span>
+                                {% endfor %}
+                            </article>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="upcoming-appointments" aria-labelledby="pending-appointments-title">
+            <header class="upcoming-appointments-heading">
+                <div>
+                    <div class="eyebrow"><span class="eyebrow-line"></span> NEEDS YOUR REVIEW</div>
+                    <h2 id="pending-appointments-title">Pending appointment requests</h2>
+                </div>
+                <span class="upcoming-appointment-total">{{ pending_appointments|length }} pending request{{ pending_appointments|length|pluralize }}</span>
+            </header>
+            <div class="upcoming-appointment-list">
+                {% for appointment in pending_appointments %}
+                    <article class="upcoming-appointment-card">
+                        <div class="upcoming-appointment-date" aria-label="{{ appointment.start_at|date:'l, F j' }}">
+                            <span>{{ appointment.start_at|date:'M' }}</span>
+                            <strong>{{ appointment.start_at|date:'j' }}</strong>
+                        </div>
+                        <div class="upcoming-appointment-main">
+                            <div class="upcoming-appointment-title-row">
+                                <h3>{{ appointment.subject }}</h3>
+                                <span class="appointment-status status-pending">{{ appointment.status }}</span>
+                            </div>
+                            <p class="upcoming-appointment-time"><time datetime="{{ appointment.start_at|date:'c' }}">{{ appointment.start_at|date:'l, F j · g:i A' }}</time> <span aria-hidden="true">&ndash;</span> <time datetime="{{ appointment.end_at|date:'c' }}">{{ appointment.end_at|date:'g:i A' }}</time></p>
+                            <p class="upcoming-appointment-person"><span>Client</span> {{ appointment.client.user.first_name }} {{ appointment.client.user.last_name }}</p>
+                            <a class="button button-outline" href="{% url 'appointment-detail' appointment.pk %}">View appointment request <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="appointment-calendar-empty">
+                        <span class="appointment-empty-mark" aria-hidden="true">&#10003;</span>
+                        <h3>No pending requests</h3>
+                        <p>New appointment requests will appear here.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="upcoming-appointments" aria-labelledby="upcoming-appointments-title">
+            <header class="upcoming-appointments-heading">
+                <div>
+                    <div class="eyebrow"><span class="eyebrow-line"></span> APPOINTMENT DETAILS</div>
+                    <h2 id="upcoming-appointments-title">{% if request.user.role == 'Professional' %}Confirmed appointments this month{% else %}Appointments this month{% endif %}</h2>
+                </div>
+            </header>
+            <div class="upcoming-appointment-list">
+                {% for appointment in appointments_api %}
+                    {% if appointment.status != 'Rejected' %}
+                    {% if request.user.role != 'Professional' or appointment.status == 'Confirmed' %}
+                    <article class="upcoming-appointment-card">
+                        <div class="upcoming-appointment-date" aria-label="{{ appointment.start_at|date:'l, F j' }}">
+                            <span>{{ appointment.start_at|date:'M' }}</span>
+                            <strong>{{ appointment.start_at|date:'j' }}</strong>
+                        </div>
+                        <div class="upcoming-appointment-main">
+                            <div class="upcoming-appointment-title-row">
+                                <h3>{{ appointment.subject }}</h3>
+                                <span class="appointment-status status-{{ appointment.status|lower }}">{{ appointment.status }}</span>
+                            </div>
+                            <p class="upcoming-appointment-time"><time datetime="{{ appointment.start_at|date:'c' }}">{{ appointment.start_at|date:'l, F j · g:i A' }}</time> <span aria-hidden="true">–</span> <time datetime="{{ appointment.end_at|date:'c' }}">{{ appointment.end_at|date:'g:i A' }}</time></p>
+                            {% if appointment.description %}<p class="upcoming-appointment-description">{{ appointment.description }}</p>{% endif %}
+                            <p class="upcoming-appointment-person">
+                                {% if request.user.role == 'Professional' %}
+                                    <span>Client</span> <a href="{% url 'profile' appointment.client.user.pk %}">{{ appointment.client.user|form_user_name }}</a>
+                                {% else %}
+                                    <span>Professional</span> <a href="{% url 'profile' appointment.expert_listing.profile.user.pk %}">{{ appointment.expert_listing.profile.user|form_user_name }}</a>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </article>
+                    {% endif %}
+                    {% endif %}
+                {% empty %}
+                    <div class="appointment-calendar-empty">
+                        <span class="appointment-empty-mark" aria-hidden="true">&#10022;</span>
+                        <h3>No appointments this month</h3>
+                        <p>Your scheduled consultations will appear here.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</section>
+{% endblock %}

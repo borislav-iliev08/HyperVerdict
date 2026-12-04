@@ -25,6 +25,7 @@ class Specializations(models.Model):
     class CategoryChoices(models.TextChoices):
         RE = 'Real Estate','Real Estate'
         LA = 'Legal','Legal'
+        PR = 'Programming', 'Programming'
     name = models.CharField(max_length=50,unique=True)
     category = models.CharField(max_length=12,choices=CategoryChoices.choices)
     description = models.TextField(max_length=200)
