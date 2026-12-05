@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static filters %}
+{% block title %}Messages | HyperVerdict{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/communications.css' %}">{% endblock %}
+{% block content %}
+<section class="chat-page" aria-labelledby="conversations-title">
+    <div class="chat-shell chat-list-shell">
+        <aside class="conversation-sidebar">
+            <header class="conversation-sidebar-heading">
+                <div><p class="chat-eyebrow">YOUR INBOX</p><h1 id="conversations-title">Messages</h1></div>
+                <span class="conversation-count">{{ conversations|length }}</span>
+            </header>
+            {% if conversations %}
+                <nav class="conversation-list" aria-label="Conversations">
+                    {% for conversation in conversations %}
+                        <a class="conversation-item" href="{% url 'conversation-detail' conversation.pk %}">
+                            <span class="chat-avatar">{% if conversation.client == request.user.profile %}{% if conversation.expert.profile_picture %}<img src="{{ conversation.expert.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}{% else %}{% if conversation.client.profile_picture %}<img src="{{ conversation.client.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}{% endif %}</span>
+                            <span class="conversation-copy">
+                                <span class="conversation-topline"><strong>{% if conversation.client == request.user.profile %}{{ conversation.expert.user|form_user_name|default:conversation.expert.user.email }}{% else %}{{ conversation.client.user|form_user_name|default:conversation.client.user.email }}{% endif %}</strong><time>{{ conversation.updated_at|date:'M j' }}</time></span>
+                                <span class="conversation-preview">{% with latest=conversation.message_set.last %}{% if latest %}{% if latest.is_deleted %}Message was deleted{% else %}{{ latest.content|truncatechars:56 }}{% endif %}{% else %}No messages yet{% endif %}{% endwith %}</span>
+                            </span>
+                        </a>
+                    {% endfor %}
+                </nav>
+            {% else %}
+                <div class="chat-empty-state"><span class="empty-chat-icon" aria-hidden="true">✉</span><h2>Your conversations will appear here</h2><p>When you connect with a client or professional, you can continue the conversation in your inbox.</p></div>
+            {% endif %}
+        </aside>
+        <section class="chat-welcome" aria-label="Inbox welcome">
+            <div class="welcome-mark" aria-hidden="true">✉</div><p class="chat-eyebrow">HYPERVERDICT MESSAGES</p>
+            <h2>Good conversations<br>start here.</h2><p>Choose a conversation to read and reply, or come back whenever you need to connect.</p>
+        </section>
+    </div>
+</section>
+{% endblock %}

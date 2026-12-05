@@ -1,17 +1,58 @@
 {% extends 'base.html' %}
+{% load static filters %}
 {% block title %}HyperVerdict — Trusted expertise, clearly connected{% endblock %}
 {% block content %}
-<section class="hero">
+<section class="hero home-hero">
     <div class="hero-copy">
         <div class="eyebrow"><span class="eyebrow-line"></span> EXPERTISE YOU CAN TRUST</div>
         <h1>Make your next move<br>with <em>confidence.</em></h1>
         <p class="hero-description">Find the right legal, real estate or programming professional for every important decision. Clear guidance starts here.</p>
-        <div class="hero-actions"><a class="button" href="/experts/">Find your expert <span aria-hidden="true">↗</span></a><a class="text-link" href="/experts/">Explore our services <span aria-hidden="true">→</span></a></div>
-        <div class="hero-proof"><span class="proof-icon">✓</span><span>Thoughtfully matched professionals</span><span class="proof-divider"></span><span>Guidance at every step</span></div>
+        <div class="hero-actions"><a class="button" href="{% url 'listing' %}">Browse experts <span aria-hidden="true">&#8599;</span></a>{% if user.is_authenticated %}<a class="text-link" href="{% url 'profile' user.pk %}">View my profile <span aria-hidden="true">&#8594;</span></a>{% else %}<a class="text-link" href="{% url 'register' %}">Create an account <span aria-hidden="true">&#8594;</span></a>{% endif %}</div>
+        <div class="hero-proof"><span class="proof-icon" aria-hidden="true">&#10003;</span><span>Thoughtfully matched professionals</span><span class="proof-divider"></span><span>Guidance at every step</span></div>
     </div>
-    <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-glow"></div><div class="art-card"><div class="art-card-top"><span class="art-dot"></span><span>YOUR NEXT CHAPTER</span></div><div class="art-monogram">HV</div><div class="art-rule"></div><div class="art-caption">Clear advice.<br><strong>Confident decisions.</strong></div><div class="art-signature">HYPERVERDICT <span>✳</span></div></div><div class="floating-note note-top"><span class="note-icon">✦</span><span>Expert guidance<br><strong>within reach</strong></span></div><div class="floating-note note-bottom"><span class="note-check">✓</span><span>Trusted professionals<br><strong>One place to begin</strong></span></div></div>
+    <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-glow"></div><div class="art-card"><div class="art-card-top"><span class="art-dot"></span><span>YOUR NEXT CHAPTER</span></div><div class="art-monogram">HV</div><div class="art-rule"></div><div class="art-caption">Clear advice.<br><strong>Confident decisions.</strong></div><div class="art-signature">HYPERVERDICT <span>&#10022;</span></div></div><div class="floating-note note-top"><span class="note-icon">&#10022;</span><span>Expert guidance<br><strong>within reach</strong></span></div><div class="floating-note note-bottom"><span class="note-check">&#10003;</span><span>Trusted professionals<br><strong>One place to begin</strong></span></div></div>
 </section>
+
 <section class="trust-strip"><div><span class="trust-number">01</span><span>Find experienced professionals</span></div><div><span class="trust-number">02</span><span>Compare with confidence</span></div><div><span class="trust-number">03</span><span>Move forward with clarity</span></div></section>
-<section class="services-section"><div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> HOW WE HELP</div><h2>The right expertise,<br>for what comes next.</h2></div><p>Important decisions deserve informed support. Start with the professionals who understand your goals.</p></div><div class="service-cards"><a class="service-card" href="/experts/"><span class="service-icon">§</span><span class="service-index">01 / LEGAL</span><h3>Legal services</h3><p>Connect with legal professionals ready to help you navigate your next step.</p><span class="card-arrow">↗</span></a><a class="service-card" href="/experts/"><span class="service-icon">⌂</span><span class="service-index">02 / PROPERTY</span><h3>Real estate</h3><p>Find knowledgeable property experts for decisions that feel like home.</p><span class="card-arrow">↗</span></a><a class="service-card" href="/experts/?category=Programming"><span class="service-icon">&lt;/&gt;</span><span class="service-index">03 / PROGRAMMING</span><h3>Programming experts</h3><p>Connect with programming professionals whose skills fit your needs.</p><span class="card-arrow">↗</span></a></div></section>
-<section class="closing-cta"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT STEP STARTS HERE</div><h2>Good decisions begin<br>with the right people.</h2></div><a class="button" href="{% url 'register' %}">Get started <span aria-hidden="true">↗</span></a></section>
+
+<section class="home-discovery-section" aria-labelledby="top-experts-title">
+    <div class="home-section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> HIGHLY RATED</div><h2 id="top-experts-title">Top Rated Experts</h2><p>Meet professionals with the strongest average client ratings.</p></div><a class="home-section-link" href="{% url 'listing' %}">Browse all experts <span aria-hidden="true">&#8594;</span></a></div>
+    <div class="home-experts-grid">
+        {% for expert in top_experts %}
+            <article class="home-expert-card">
+                <div class="home-expert-rank">0{{ forloop.counter }} <span>TOP RATED</span></div>
+                <div class="home-expert-identity">
+                    <a class="home-expert-avatar" href="{% url 'profile' expert.profile.user.pk %}" aria-label="View {{ expert.profile.user|form_user_name }}'s profile">{% if expert.profile.profile_picture %}<img src="{{ expert.profile.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}</a>
+                    <div class="home-expert-name"><p>{{ expert.title }}</p><h3>{{ expert.profile.user|form_user_name }}</h3>{% if expert.is_verified %}<span class="home-expert-verified"><span aria-hidden="true">&#10003;</span> Verified</span>{% endif %}</div>
+                </div>
+                <div class="home-expert-rating"><span aria-hidden="true">&#9733;</span><strong>{{ expert.average_rating|floatformat:1 }}</strong><span>/ 6</span><small>{{ expert.review_count }} review{{ expert.review_count|pluralize }}</small></div>
+                <div class="home-expert-meta"><span>{{ expert.city }}</span><span>{{ expert.experience_years }} year{{ expert.experience_years|pluralize }} experience</span></div>
+                {% if expert.specialization.all %}<div class="home-expert-specializations" aria-label="Specializations">{% for specialization in expert.specialization.all %}<span>{{ specialization.name }}</span>{% endfor %}</div>{% endif %}
+                <div class="home-expert-price"><span>Consultation</span><strong>{{ expert.consultation_price }} &#8364;</strong></div>
+                <a class="home-expert-link" href="{% url 'expert-details' expert.pk %}">View expert details <span aria-hidden="true">&#8594;</span></a>
+            </article>
+        {% empty %}
+            <div class="home-empty-card"><span aria-hidden="true">&#9734;</span><h3>Top rated experts are on their way</h3><p>Once clients leave reviews, the highest-rated professionals will appear here.</p><a href="{% url 'listing' %}">Explore the expert directory <span aria-hidden="true">&#8594;</span></a></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="home-reviews-section" aria-labelledby="latest-reviews-title">
+    <div class="home-section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> RECENT EXPERIENCES</div><h2 id="latest-reviews-title">Latest Reviews</h2><p>Fresh feedback from people who found the right support.</p></div><a class="home-section-link" href="{% url 'review-list' %}">All reviews <span aria-hidden="true">&#8594;</span></a></div>
+    <div class="home-reviews-grid">
+        {% for review in latest_reviews %}
+            <article class="home-review-card">
+                <div class="home-review-top"><span class="home-review-mark" aria-hidden="true">&#8220;</span><span class="home-review-rating" aria-label="Rating {{ review.rating }} out of 6"><span aria-hidden="true">&#9733;</span> {{ review.rating }}<small> / 6</small></span></div>
+                <h3>{{ review.title }}</h3><p class="home-review-content">{{ review.content|truncatechars:145 }}</p>
+                <div class="home-review-meta"><span>{{ review.author.user|form_user_name }}</span><time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:'M j, Y' }}</time></div>
+                <div class="home-review-expert">For <a href="{% url 'expert-details' review.experts_listing.pk %}"><strong>{{ review.experts_listing.profile.user|form_user_name }}</strong> · {{ review.experts_listing.title }}</a></div>
+            </article>
+        {% empty %}
+            <div class="home-empty-card"><span aria-hidden="true">&#9734;</span><h3>No client reviews yet</h3><p>Recent client experiences will appear here as the community grows.</p><a href="{% url 'listing' %}">Meet the experts <span aria-hidden="true">&#8594;</span></a></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="services-section"><div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> HOW WE HELP</div><h2>The right expertise,<br>for what comes next.</h2></div><p>Important decisions deserve informed support. Start with the professionals who understand your goals.</p></div><div class="service-cards"><a class="service-card" href="{% url 'listing' %}"><span class="service-icon">&#167;</span><span class="service-index">01 / LEGAL</span><h3>Legal services</h3><p>Connect with legal professionals ready to help you navigate your next step.</p><span class="card-arrow">&#8599;</span></a><a class="service-card" href="{% url 'listing' %}"><span class="service-icon">&#8962;</span><span class="service-index">02 / PROPERTY</span><h3>Real estate</h3><p>Find knowledgeable property experts for decisions that feel like home.</p><span class="card-arrow">&#8599;</span></a><a class="service-card" href="{% url 'listing' %}?category=Programming"><span class="service-icon">&lt;/&gt;</span><span class="service-index">03 / PROGRAMMING</span><h3>Programming experts</h3><p>Connect with programming professionals whose skills fit your needs.</p><span class="card-arrow">&#8599;</span></a></div></section>
+<section class="closing-cta"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT STEP STARTS HERE</div><h2>Good decisions begin<br>with the right people.</h2></div>{% if user.is_authenticated %}<a class="button" href="{% url 'listing' %}">Find an expert <span aria-hidden="true">&#8599;</span></a>{% else %}<a class="button" href="{% url 'register' %}">Get started <span aria-hidden="true">&#8599;</span></a>{% endif %}</section>
 {% endblock %}

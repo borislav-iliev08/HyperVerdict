@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Contact the Developer | HyperVerdict{% endblock %}
+{% block content %}
+<section class="project-page contact-project-page">
+    <header class="project-hero contact-project-hero">
+        <p class="project-eyebrow"><span></span> CONTACT</p>
+        <h1>Have a Question<br>or an <em>Idea?</em></h1>
+        <p class="project-hero-copy">Get in touch about HyperVerdict, technical questions, feedback, or potential collaboration. Messages reach the independent developer behind the project.</p>
+        <div class="contact-hero-note"><span class="contact-status-dot"></span> Independent project · Open to thoughtful feedback</div>
+        <div class="project-hero-orbit project-hero-orbit-one"></div><div class="project-hero-orbit project-hero-orbit-two"></div>
+        <div class="project-hero-monogram" aria-hidden="true">HV</div>
+    </header>
+
+    <div class="contact-layout">
+        <section class="contact-methods" aria-labelledby="contact-options-title">
+            <div class="project-section-heading"><p class="project-eyebrow"><span></span> FIND A CHANNEL</p><h2 id="contact-options-title">Reach out directly.</h2><p>Choose an available way to connect with the project.</p></div>
+            {% if contact_email %}<a class="contact-method-card" href="mailto:{{ contact_email }}"><span class="contact-method-icon" aria-hidden="true">&#64;</span><span><small>EMAIL</small><strong>{{ contact_email }}</strong><em>Send a direct note</em></span><b aria-hidden="true">&#8599;</b></a>{% endif %}
+            <a class="contact-method-card" href="{{ github_repository_url }}" target="_blank" rel="noopener noreferrer"><span class="contact-method-icon contact-github-icon" aria-hidden="true">GH</span><span><small>GITHUB</small><strong>HyperVerdict repository</strong><em>View the project and its source</em></span><b aria-hidden="true">&#8599;</b></a>
+            <div class="contact-response-note"><span aria-hidden="true">&#10022;</span><p><strong>A note from the developer</strong><br>HyperVerdict is independently maintained. Your message will reach the person building the platform.</p></div>
+        </section>
+
+        <section class="contact-form-panel" aria-labelledby="contact-form-title">
+            <div class="contact-form-heading"><p class="project-eyebrow"><span></span> SEND A MESSAGE</p><h2 id="contact-form-title">Let’s start a conversation.</h2><p>Share a little context and the developer will get back to you.</p></div>
+            {% for message in messages %}<div class="contact-flash contact-flash-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>{% endfor %}
+            {% if contact_form_available %}
+                <form method="post" action="{% url 'contact' %}" class="contact-form" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="contact-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="contact-form-grid">
+                        {% for field in form %}
+                            <div class="contact-field{% if field.name == 'message' %} contact-field-wide{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}<div class="contact-errors" role="alert">{{ field.errors }}</div>{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button class="button contact-submit" type="submit">Send message <span aria-hidden="true">&#8594;</span></button>
+                    <p class="contact-form-privacy">Your email is used only to reply to this message.</p>
+                </form>
+            {% else %}
+                <div class="contact-form-unavailable"><span aria-hidden="true">&#9993;</span><h3>Email form is not configured here yet.</h3><p>When a recipient is added through the <code>CONTACT_EMAIL</code> environment setting, this secure form will be available. In the meantime, use the GitHub project link.</p></div>
+            {% endif %}
+        </section>
+    </div>
+    <footer class="project-page-footer"><span>Want to learn more about the project?</span><a href="{% url 'about' %}">About the developer <span aria-hidden="true">&#8594;</span></a></footer>
+</section>
+{% endblock %}

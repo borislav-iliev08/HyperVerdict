@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}About the Developer | HyperVerdict{% endblock %}
+{% block content %}
+<section class="project-page about-project-page">
+    <header class="project-hero">
+        <p class="project-eyebrow"><span></span> ABOUT HYPERVERDICT</p>
+        <h1>Built with Purpose.<br><em>Developed Independently.</em></h1>
+        <p class="project-hero-copy">HyperVerdict is an independently developed platform that helps people connect with legal, real estate, and programming professionals.</p>
+        <div class="project-hero-actions"><a class="button" href="{% url 'listing' %}">Explore professionals <span aria-hidden="true">&#8599;</span></a><a class="button button-outline" href="{% url 'contact' %}">Get in touch</a></div>
+        <div class="project-hero-orbit project-hero-orbit-one"></div><div class="project-hero-orbit project-hero-orbit-two"></div>
+        <div class="project-hero-monogram" aria-hidden="true">HV</div>
+    </header>
+
+    <section class="project-content-section" aria-labelledby="project-about-title">
+        <div class="project-section-heading"><p class="project-eyebrow"><span></span> THE PROJECT</p><h2 id="project-about-title">A clearer way to find the right expertise.</h2></div>
+        <div class="project-story-grid">
+            <article class="project-story-card"><span class="project-card-index">01 / THE CHALLENGE</span><h3>Finding trusted help can take work.</h3><p>Important legal, property, and technical decisions often begin with searching in many places and trying to compare professionals without a clear picture of their services or client feedback.</p></article>
+            <article class="project-story-card"><span class="project-card-index">02 / THE PURPOSE</span><h3>Bring discovery and communication together.</h3><p>HyperVerdict gives clients one place to browse professional listings, review specializations and experience, read client reviews, and continue through appointments and direct messages.</p></article>
+            <article class="project-story-card"><span class="project-card-index">03 / BUILT INDEPENDENTLY</span><h3>Designed and developed as a solo project.</h3><p>One independent developer is responsible for the platform architecture, backend, frontend integration, and development of HyperVerdict.</p></article>
+        </div>
+    </section>
+
+    <section class="project-content-section project-features-section" aria-labelledby="project-features-title">
+        <div class="project-section-heading"><p class="project-eyebrow"><span></span> WHAT YOU CAN DO</p><h2 id="project-features-title">The tools to move a decision forward.</h2></div>
+        <div class="project-feature-list">
+            <div><span>01</span><p><strong>Explore professionals</strong> Browse listings across legal, real estate, and programming services.</p></div>
+            <div><span>02</span><p><strong>Compare with context</strong> Review profile details, specializations, experience, consultation prices, and client ratings.</p></div>
+            <div><span>03</span><p><strong>Arrange appointments</strong> Check availability and manage appointment requests through the platform.</p></div>
+            <div><span>04</span><p><strong>Stay in conversation</strong> Use private conversations to follow up with the other participant.</p></div>
+        </div>
+    </section>
+
+    <section class="project-content-section" aria-labelledby="technology-title">
+        <div class="project-section-heading"><p class="project-eyebrow"><span></span> UNDER THE HOOD</p><h2 id="technology-title">Built with a practical web stack.</h2><p>Technologies reflected in the project configuration and dependencies.</p></div>
+        <div class="technology-grid">
+            <div class="technology-card"><span class="technology-mark">Py</span><div><h3>Python</h3><p>Application language</p></div></div>
+            <div class="technology-card"><span class="technology-mark">Dj</span><div><h3>Django</h3><p>Web framework</p></div></div>
+            <div class="technology-card"><span class="technology-mark">DRF</span><div><h3>Django REST Framework</h3><p>API endpoints and serializers</p></div></div>
+            <div class="technology-card"><span class="technology-mark">PG</span><div><h3>PostgreSQL</h3><p>Configured application database</p></div></div>
+            <div class="technology-card"><span class="technology-mark">Ce</span><div><h3>Celery + Redis</h3><p>Background tasks and broker</p></div></div>
+            <div class="technology-card"><span class="technology-mark">&lt;/&gt;</span><div><h3>HTML + CSS</h3><p>Templates and responsive styling</p></div></div>
+        </div>
+    </section>
+
+    <section class="developer-panel" aria-labelledby="developer-title">
+        <div class="developer-avatar" aria-hidden="true"><span>HV</span></div>
+        <div class="developer-copy"><p class="project-eyebrow"><span></span> THE DEVELOPER</p><h2 id="developer-title">Independent Software Developer</h2><p>Creator and developer of HyperVerdict. The project is independently designed and built, from its architecture and backend through its frontend integration.</p><a class="developer-github-link" href="https://github.com/borislav-iliev08/HyperVerdict" target="_blank" rel="noopener noreferrer">View the HyperVerdict project on GitHub <span aria-hidden="true">&#8599;</span></a></div>
+        <div class="developer-side-note"><span class="developer-side-rule"></span><span>INDEPENDENTLY BUILT<br>WITH PURPOSE</span></div>
+    </section>
+    <footer class="project-page-footer"><span>Have a question about the project?</span><a href="{% url 'contact' %}">Contact the developer <span aria-hidden="true">&#8594;</span></a></footer>
+</section>
+{% endblock %}

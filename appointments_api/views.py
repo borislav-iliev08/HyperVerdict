@@ -16,6 +16,7 @@ from appointments_api.models import Appointment
 from appointments_api.serializers import AppointmentCreateSerializer, AppointmentAvailabilitySerializer, AppointmentDecisionSerializer
 from appointments_api.services import get_available_appointment_slots
 from appointments_api.utils import enqueue_appointment_pending_email, enqueue_appointment_decision_email
+from communications.utils import enqueue_conversation_after_confirmation
 from experts.models import ExpertsListing
 
 
@@ -144,7 +145,9 @@ class AppointmentDecisionAPIView(APIView):
             transaction.on_commit(lambda: enqueue_appointment_decision_email(appointment.pk))
 
             if appointment.status == Appointment.StatusChoice.C:
+                transaction.on_commit(lambda: enqueue_conversation_after_confirmation(appointment.pk))
                 messages.success(request, 'Appointment successfully confirmed.')
+
             else:
                 messages.success(request, 'Appointment successfully rejected.')
 

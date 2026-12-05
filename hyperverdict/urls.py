@@ -20,10 +20,12 @@ from django.conf.urls.static import static
 from django.urls import path, include
 from django.views import View
 
-from hyperverdict.views import CommonHomeView
+from hyperverdict.views import AboutView, CommonHomeView, ContactView
 
 urlpatterns = [
     path('',CommonHomeView.as_view(),name='home'),
+    path('about/', AboutView.as_view(), name='about'),
+    path('contact/', ContactView.as_view(), name='contact'),
     path('admin/', admin.site.urls),
     path('accounts/',include('accounts.urls'),name='accounts'),
     path('appointments_api/', include('appointments_api.urls'), name ='appointments_api'),

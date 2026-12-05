@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static filters %}
+{% block title %}Conversation | HyperVerdict{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/communications.css' %}">{% endblock %}
+{% block content %}
+<section class="chat-page" aria-label="Conversation">
+    <div class="chat-shell conversation-shell">
+        <aside class="conversation-sidebar conversation-sidebar-compact">
+            <header class="conversation-sidebar-heading"><div><p class="chat-eyebrow">YOUR INBOX</p><h1>Messages</h1></div><a class="text-link" href="{% url 'conversation-list' %}">All chats</a></header>
+            <nav class="conversation-list" aria-label="Conversations">
+                <a class="conversation-item is-selected" href="{% url 'conversation-detail' object.pk %}" aria-current="page">
+                    <span class="chat-avatar">{% if object.client == request.user.profile %}{% if object.expert.profile_picture %}<img src="{{ object.expert.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}{% else %}{% if object.client.profile_picture %}<img src="{{ object.client.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}{% endif %}</span>
+                    <span class="conversation-copy"><span class="conversation-topline"><strong>{% if object.client == request.user.profile %}{{ object.expert.user|form_user_name|default:object.expert.user.email }}{% else %}{{ object.client.user|form_user_name|default:object.client.user.email }}{% endif %}</strong></span><span class="conversation-preview">Conversation</span></span>
+                </a>
+            </nav>
+        </aside>
+        <section class="conversation-main" aria-label="Message history">
+            <header class="conversation-header">
+                <a class="mobile-back" href="{% url 'conversation-list' %}" aria-label="Back to conversations">&#8592;</a>
+                <span class="chat-avatar chat-avatar-header">{% if object.client == request.user.profile %}{% if object.expert.profile_picture %}<img src="{{ object.expert.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}{% else %}{% if object.client.profile_picture %}<img src="{{ object.client.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}{% endif %}</span>
+                <div class="conversation-header-copy">
+                    <h2>{% if object.client == request.user.profile %}{{ object.expert.user|form_user_name|default:object.expert.user.email }}{% else %}{{ object.client.user|form_user_name|default:object.client.user.email }}{% endif %}</h2>
+                    <p>{% if object.client == request.user.profile %}{{ object.expert.user.get_role_display|default:object.expert.user.role }}{% if object.expert.city %}<span aria-hidden="true"> &#183; </span>{{ object.expert.city }}{% endif %}{% else %}{{ object.client.user.get_role_display|default:object.client.user.role }}{% if object.client.city %}<span aria-hidden="true"> &#183; </span>{{ object.client.city }}{% endif %}{% endif %}</p>
+                </div>
+                <a class="desktop-back text-link" href="{% url 'conversation-list' %}">&#8592; All conversations</a>
+            </header>
+            <div class="message-history" aria-live="polite">
+                {% for message in messages %}
+                    {% ifchanged message.created_at|date:'F j, Y' %}<div class="message-day"><span>{{ message.created_at|date:'F j, Y' }}</span></div>{% endifchanged %}
+                    {% if message.sender == request.user.profile %}
+                        <article class="message-row message-row-outgoing">
+                            <div class="message-content-wrap">
+                                <div class="message-bubble-line">
+                                    <div class="message-bubble message-bubble-outgoing{% if message.is_deleted %} message-bubble-deleted{% endif %}">{% if message.is_deleted %}Message was deleted{% else %}{{ message.content|linebreaksbr }}{% endif %}</div>
+                                    {% if not message.is_deleted %}
+                                        <details class="message-menu">
+                                            <summary aria-label="Message options" title="Message options"><span aria-hidden="true">&#8942;</span></summary>
+                                            <div class="message-menu-popover">
+                                                <a href="{% url 'message-edit' message.pk %}">Edit message</a>
+                                                <form method="post" action="{% url 'message-delete' message.pk %}">{% csrf_token %}<button type="submit">Delete message</button></form>
+                                            </div>
+                                        </details>
+                                    {% endif %}
+                                </div>
+                                <div class="message-meta"><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:'g:i A' }}</time>{% if message.is_read %}<span class="read-status">Read</span>{% endif %}</div>
+                            </div>
+                        </article>
+                    {% else %}
+                        <article class="message-row message-row-incoming">
+                            <span class="chat-avatar chat-avatar-message">{% if message.sender.profile_picture %}<img src="{{ message.sender.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}</span>
+                            <div class="message-content-wrap"><div class="message-sender">{{ message.sender.user|form_user_name|default:message.sender.user.email }}</div>
+                                <div class="message-bubble message-bubble-incoming{% if message.is_deleted %} message-bubble-deleted{% endif %}">{% if message.is_deleted %}Message was deleted{% else %}{{ message.content|linebreaksbr }}{% endif %}</div>
+                                <div class="message-meta"><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:'g:i A' }}</time></div>
+                            </div>
+                        </article>
+                    {% endif %}
+                {% empty %}
+                    <div class="chat-empty-state history-empty"><span class="empty-chat-icon" aria-hidden="true">&#9993;</span><h2>Start the conversation</h2><p>Send a message and say hello.</p></div>
+                {% endfor %}
+            </div>
+            <div class="composer-area">
+                <form class="inline-composer" method="post" action="{% url 'message-create' object.pk %}">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="composer-input-wrap{% if form.content.errors %} has-errors{% endif %}">{{ form.content }}<button class="composer-send" type="submit">Send <span aria-hidden="true">&#8594;</span></button></div>
+                    {% if form.content.errors %}<div class="form-errors composer-errors" role="alert">{{ form.content.errors }}</div>{% endif %}
+                </form>
+                <p class="composer-hint">Keep your conversation respectful and professional.</p>
+            </div>
+        </section>
+    </div>
+</section>
+{% endblock %}

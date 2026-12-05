@@ -7,7 +7,6 @@ from experts.valdators import file_size_validator, validate_file_content
 
 # Create your models here.
 class ExpertsListing(models.Model):
-
     profile = models.OneToOneField(Profile,on_delete=models.CASCADE)
     title = models.CharField(max_length=40)
     description = models.TextField(max_length=300)
