@@ -81,18 +81,18 @@
 
         <nav class="expert-detail-actions" aria-label="Listing actions">
             <a class="button button-outline" href="{% url 'profile' listing.profile.user.pk %}">View account profile <span aria-hidden="true">&#8599;</span></a>
-            {% if request.user.is_authenticated and request.user.role == 'Customer'%}
+            {% if perms.appointments.add_appointment %}
                 <a class="button" href="{% url 'appointment-create' listing_pk=listing.pk %}">Make Appointment <span aria-hidden="true">&#8594;</span></a>
             {% endif %}
-            {% if request.user.is_authenticated and request.user.role != 'Professional' %}
+            {% if perms.reviews.add_review %}
                 {% has_review listing request.user as user_has_review %}
                 {% if not user_has_review %}
                     <a class="button expert-leave-review-button" href="{% url 'review-create' listing.pk %}">Leave a Review <span aria-hidden="true">&#8595;</span></a>
                 {% endif %}
             {% endif %}
-            {% if request.user.is_authenticated and request.user.pk == listing.profile.user.pk %}
-                <a class="button" href="{% url 'expert-edit' listing.pk %}">Edit listing</a>
-                <a class="button expert-detail-delete" href="{% url 'expert-delete' listing.pk %}">Delete listing</a>
+            {% if request.user.pk == listing.profile.user.pk %}
+                {% if perms.experts.change_expertslisting %}<a class="button" href="{% url 'expert-edit' listing.pk %}">Edit listing</a>{% endif %}
+                {% if perms.experts.delete_expertslisting %}<a class="button expert-detail-delete" href="{% url 'expert-delete' listing.pk %}">Delete listing</a>{% endif %}
             {% endif %}
             <a class="expert-detail-back" href="{% url 'listing' %}">Back to experts</a>
         </nav>

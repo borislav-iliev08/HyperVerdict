@@ -1,12 +1,9 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
-
 from django.views.generic import ListView, DetailView, UpdateView, CreateView, DeleteView
-
 from experts.models import ExpertsListing
-from hyperverdict.mixins import IsProfileClient
 from reviews.forms import ReviewEditForm, ReviewCreateForm, ReviewDeleteForm
 from reviews.models import Review
 
@@ -36,14 +33,16 @@ class ReviewListView(ListView):
 
 
 
-class ReviewDetailsView(LoginRequiredMixin,DetailView):
+class ReviewDetailsView(LoginRequiredMixin,PermissionRequiredMixin,DetailView):
     model = Review
     template_name = 'review/details.html'
+    permission_required = 'reviews.view_review'
 
 
-class ReviewEditView(LoginRequiredMixin,UpdateView):
+class ReviewEditView(LoginRequiredMixin,PermissionRequiredMixin,UpdateView):
     model = Review
     template_name = 'review/edit.html'
+    permission_required = 'reviews.change_review'
     form_class = ReviewEditForm
 
     def get_success_url(self):
@@ -58,10 +57,11 @@ class ReviewEditView(LoginRequiredMixin,UpdateView):
         )
 
 
-class ReviewCreateView(LoginRequiredMixin,IsProfileClient,CreateView):
+class ReviewCreateView(LoginRequiredMixin,PermissionRequiredMixin,CreateView):
     model = Review
     form_class = ReviewCreateForm
     template_name = 'review/create.html'
+    permission_required = 'reviews.add_review'
     success_url = reverse_lazy('review-list')
 
 
@@ -88,11 +88,12 @@ class ReviewCreateView(LoginRequiredMixin,IsProfileClient,CreateView):
 
 
 
-class ReviewDeleteView(LoginRequiredMixin, DeleteView):
+class ReviewDeleteView(LoginRequiredMixin,PermissionRequiredMixin ,DeleteView):
     model = Review
     form_class = ReviewDeleteForm
     context_object_name = 'review'
     template_name = 'review/delete.html'
+    permission_required = 'reviews.delete_review'
     success_url = reverse_lazy('review-list')
 
     def get_queryset(self):

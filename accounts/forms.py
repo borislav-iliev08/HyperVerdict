@@ -53,8 +53,6 @@ class RegistrationProfileForm(forms.ModelForm):
 
     def clean_email(self):
         email = (self.cleaned_data.get('email') or '').strip().lower()
-        if not email:
-            raise ValidationError("Don't forget this here!")
 
         if UserModel.objects.filter(email__iexact=email).exists():
             raise ValidationError('An account with this email already exists.')

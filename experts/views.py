@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
 from django.db.models import Avg, Count, Prefetch, Q
 from django.db import transaction
 from django.http import HttpResponseRedirect
@@ -9,8 +9,6 @@ from experts.forms import ExpertsListingsCreateForm, ExpertsListingsEditForm, Ex
 from experts.models import ExpertsListing
 from reviews.models import Review
 from experts.utils import enqueue_listing_email, enqueue_verify_email
-from hyperverdict.mixins import IsProfileProfessional
-from experts.tasks import send_listing_verified_email
 
 # Create your views here.
 class ExpertsListingListView(ListView):
@@ -46,8 +44,9 @@ class ExpertsListingListView(ListView):
         return queryset.order_by('-created_at', 'pk')
 
 
-class ExpertsListingCreateView(LoginRequiredMixin,IsProfileProfessional,CreateView):
+class ExpertsListingCreateView(LoginRequiredMixin,PermissionRequiredMixin,CreateView):
     model =ExpertsListing
+    permission_required = 'experts.add_expertslisting'
     form_class = ExpertsListingsCreateForm
 
     template_name = 'experts/create.html'
@@ -65,9 +64,10 @@ class ExpertsListingCreateView(LoginRequiredMixin,IsProfileProfessional,CreateVi
 
 
 
-class ExpertsListingUpdateView(LoginRequiredMixin,UpdateView):
+class ExpertsListingUpdateView(LoginRequiredMixin,PermissionRequiredMixin,UpdateView):
     model = ExpertsListing
     form_class =ExpertsListingsEditForm
+    permission_required = 'experts.change_expertslisting'
     context_object_name = 'listing'
     template_name = 'experts/edit.html'
     success_url = reverse_lazy('listing')
@@ -79,10 +79,11 @@ class ExpertsListingUpdateView(LoginRequiredMixin,UpdateView):
             .select_related('profile')
         )
 
-class ExpertsListingDeleteView(LoginRequiredMixin,DeleteView):
+class ExpertsListingDeleteView(LoginRequiredMixin,PermissionRequiredMixin,DeleteView):
     model = ExpertsListing
     context_object_name = 'listing'
     form_class = ExpertsListingDeleteForm
+    permission_required = 'experts.delete_expertslisting'
     template_name = 'experts/delete.html'
     success_url = reverse_lazy('listing')
 
@@ -93,9 +94,10 @@ class ExpertsListingDeleteView(LoginRequiredMixin,DeleteView):
         self.object = self.get_object()
         return self.form_valid(None)
 
-class ExpertsListingDetailView(LoginRequiredMixin,DetailView):
+class ExpertsListingDetailView(LoginRequiredMixin,PermissionRequiredMixin,DetailView):
     model = ExpertsListing
     context_object_name = 'listing'
+    permission_required = 'experts.view_expertslisting'
     template_name = 'experts/details.html'
 
     def get_context_data(self, **kwargs):

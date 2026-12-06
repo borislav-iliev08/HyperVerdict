@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin,PermissionRequiredMixin
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -10,10 +10,11 @@ from communications.models import Conversation, Message
 
 
 # Create your views here.
-class ConversationsListView(LoginRequiredMixin,ListView):
+class ConversationsListView(LoginRequiredMixin,PermissionRequiredMixin,ListView):
     model = Conversation
     context_object_name = 'conversations'
     template_name = 'communication/list.html'
+    permission_required = 'communications.view_conversation'
 
     def get_queryset(self):
         query = Conversation.objects.filter(
@@ -23,9 +24,10 @@ class ConversationsListView(LoginRequiredMixin,ListView):
         return query
 
 
-class ConversationDetailsView(LoginRequiredMixin,DetailView):
+class ConversationDetailsView(LoginRequiredMixin,PermissionRequiredMixin,DetailView):
     model = Conversation
     template_name = 'communication/details.html'
+    permission_required = 'communications.view_conversation'
 
     def get_queryset(self):
         query = (Conversation.objects.filter(
@@ -47,10 +49,11 @@ class ConversationDetailsView(LoginRequiredMixin,DetailView):
         return context
 
 
-class MessageCreateView(LoginRequiredMixin,CreateView):
+class MessageCreateView(LoginRequiredMixin,PermissionRequiredMixin,CreateView):
     model = Message
     form_class = MessageCreateForm
     template_name = 'communication/details.html'
+    permission_required = 'communications.add_message'
 
     def dispatch(self, request, *args, **kwargs):
         self.conversation = get_object_or_404(Conversation.objects.filter(
@@ -73,9 +76,10 @@ class MessageCreateView(LoginRequiredMixin,CreateView):
 
     def form_invalid(self, form):
         self.object = self.conversation
-        Message.objects.filter(
+        (Message.objects.filter(
             conversation=self.conversation,
-            is_read=False).exclude(sender=self.request.user.profile).update(is_read=True)
+            is_read=False).exclude(sender=self.request.user.profile).update(is_read=True))
+
         context = self.get_context_data(form=form)
         context['messages'] = self.conversation.message_set.select_related('sender__user').order_by('created_at')
         return self.render_to_response(context)
@@ -84,34 +88,33 @@ class MessageCreateView(LoginRequiredMixin,CreateView):
         return reverse_lazy('conversation-detail', kwargs={'pk': self.conversation.pk})
 
 
-class MessageEditView(LoginRequiredMixin,UpdateView):
+class MessageEditView(LoginRequiredMixin,PermissionRequiredMixin,UpdateView):
     model = Message
     form_class = MessageEditForm
     template_name = 'communication/message-edit.html'
+    permission_required = 'communications.change_message'
+
 
     def get_queryset(self):
         profile = self.request.user.profile
         return Message.objects.filter(
             Q(sender=profile, is_deleted=False) &
-            (Q(conversation__client=profile) | Q(conversation__expert=profile))
-        ).select_related('conversation')
+            (Q(conversation__client=profile) | Q(conversation__expert=profile))).select_related('conversation')
 
     def get_success_url(self):
         return reverse_lazy('conversation-detail', kwargs={'pk': self.object.conversation_id})
 
 
-class MessageSoftDeleteView(LoginRequiredMixin, View):
+class MessageSoftDeleteView(LoginRequiredMixin,PermissionRequiredMixin,View):
     http_method_names = ['post']
+    permission_required = 'communications.change_message'
 
     def post(self, request, *args, **kwargs):
         profile = request.user.profile
-        message = get_object_or_404(
-            Message.objects.filter(
+        message = get_object_or_404(Message.objects.filter(
                 Q(sender=profile, is_deleted=False) &
-                (Q(conversation__client=profile) | Q(conversation__expert=profile))
-            ).select_related('conversation'),
-            pk=kwargs['pk'],
-        )
+                (Q(conversation__client=profile) | Q(conversation__expert=profile))).select_related('conversation'),pk=kwargs['pk'],)
+
         conversation_id = message.conversation_id
         message.content = 'Message was deleted'
         message.is_deleted = True

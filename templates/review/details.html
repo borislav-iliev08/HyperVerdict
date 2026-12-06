@@ -19,7 +19,7 @@
         </header>
         <div class="review-detail-content">{{ object.content|linebreaksbr }}</div>
         {% if object.updated_at != object.created_at %}<p class="review-updated">Updated {{ object.updated_at|date:'M j, Y' }}</p>{% endif %}
-        <nav class="review-detail-actions" aria-label="Review actions">{% if request.user.is_authenticated and request.user.profile == object.author %}<a class="button button-outline" href="{% url 'review-edit' object.pk %}">Edit review</a><a class="button review-delete-button" href="{% url 'review-delete' object.pk %}">Delete review</a>{% endif %}<a class="review-back-link" href="{% url 'review-list' %}">Browse more reviews <span aria-hidden="true">→</span></a></nav>
+        <nav class="review-detail-actions" aria-label="Review actions">{% if request.user.profile == object.author %}{% if perms.reviews.change_review %}<a class="button button-outline" href="{% url 'review-edit' object.pk %}">Edit review</a>{% endif %}{% if perms.reviews.delete_review %}<a class="button review-delete-button" href="{% url 'review-delete' object.pk %}">Delete review</a>{% endif %}{% endif %}<a class="review-back-link" href="{% url 'review-list' %}">Browse more reviews <span aria-hidden="true">→</span></a></nav>
     </article>
 </section>
 {% endblock %}

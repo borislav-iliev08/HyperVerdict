@@ -87,13 +87,13 @@
             <header class="upcoming-appointments-heading">
                 <div>
                     <div class="eyebrow"><span class="eyebrow-line"></span> APPOINTMENT DETAILS</div>
-                    <h2 id="upcoming-appointments-title">{% if request.user.role == 'Professional' %}Confirmed appointments this month{% else %}Appointments this month{% endif %}</h2>
+                    <h2 id="upcoming-appointments-title">{% if perms.appointments.change_appointment %}Confirmed appointments this month{% else %}Appointments this month{% endif %}</h2>
                 </div>
             </header>
             <div class="upcoming-appointment-list">
                 {% for appointment in appointments_api %}
                     {% if appointment.status != 'Rejected' %}
-                    {% if request.user.role != 'Professional' or appointment.status == 'Confirmed' %}
+                    {% if not perms.appointments.change_appointment or appointment.status == 'Confirmed' %}
                     <article class="upcoming-appointment-card">
                         <div class="upcoming-appointment-date" aria-label="{{ appointment.start_at|date:'l, F j' }}">
                             <span>{{ appointment.start_at|date:'M' }}</span>
@@ -107,7 +107,7 @@
                             <p class="upcoming-appointment-time"><time datetime="{{ appointment.start_at|date:'c' }}">{{ appointment.start_at|date:'l, F j · g:i A' }}</time> <span aria-hidden="true">–</span> <time datetime="{{ appointment.end_at|date:'c' }}">{{ appointment.end_at|date:'g:i A' }}</time></p>
                             {% if appointment.description %}<p class="upcoming-appointment-description">{{ appointment.description }}</p>{% endif %}
                             <p class="upcoming-appointment-person">
-                                {% if request.user.role == 'Professional' %}
+                                {% if perms.appointments.change_appointment %}
                                     <span>Client</span> <a href="{% url 'profile' appointment.client.user.pk %}">{{ appointment.client.user|form_user_name }}</a>
                                 {% else %}
                                     <span>Professional</span> <a href="{% url 'profile' appointment.expert_listing.profile.user.pk %}">{{ appointment.expert_listing.profile.user|form_user_name }}</a>

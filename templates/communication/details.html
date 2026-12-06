@@ -32,7 +32,7 @@
                             <div class="message-content-wrap">
                                 <div class="message-bubble-line">
                                     <div class="message-bubble message-bubble-outgoing{% if message.is_deleted %} message-bubble-deleted{% endif %}">{% if message.is_deleted %}Message was deleted{% else %}{{ message.content|linebreaksbr }}{% endif %}</div>
-                                    {% if not message.is_deleted %}
+                                    {% if not message.is_deleted and perms.communications.change_message %}
                                         <details class="message-menu">
                                             <summary aria-label="Message options" title="Message options"><span aria-hidden="true">&#8942;</span></summary>
                                             <div class="message-menu-popover">
@@ -58,7 +58,7 @@
                     <div class="chat-empty-state history-empty"><span class="empty-chat-icon" aria-hidden="true">&#9993;</span><h2>Start the conversation</h2><p>Send a message and say hello.</p></div>
                 {% endfor %}
             </div>
-            <div class="composer-area">
+            {% if perms.communications.add_message %}<div class="composer-area">
                 <form class="inline-composer" method="post" action="{% url 'message-create' object.pk %}">
                     {% csrf_token %}
                     {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
@@ -66,7 +66,7 @@
                     {% if form.content.errors %}<div class="form-errors composer-errors" role="alert">{{ form.content.errors }}</div>{% endif %}
                 </form>
                 <p class="composer-hint">Keep your conversation respectful and professional.</p>
-            </div>
+            </div>{% endif %}
         </section>
     </div>
 </section>

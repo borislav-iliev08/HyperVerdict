@@ -29,10 +29,18 @@
         <section class="profile-information" aria-labelledby="profile-information-title">
             <h2 id="profile-information-title" class="profile-group-title">Personal information</h2>
             <div class="profile-details-grid">
-                <div class="profile-detail"><span class="profile-detail-label">First name</span><span class="profile-detail-value">{{ profile.user.first_name|capfirst|default:"Not provided" }}</span></div>
-                <div class="profile-detail"><span class="profile-detail-label">Last name</span><span class="profile-detail-value">{{ profile.user.last_name|capfirst|default:"Not provided" }}</span></div>
-                <div class="profile-detail"><span class="profile-detail-label">Email address</span><span class="profile-detail-value">{{ profile.user.email|default:"Not provided" }}</span></div>
-                <div class="profile-detail"><span class="profile-detail-label">Phone number</span><span class="profile-detail-value">{{ profile.phone_number|default:"Not provided" }}</span></div>
+                <div class="profile-detail"><span class="profile-detail-label">First name</span>
+                    <span class="profile-detail-value">{{ profile.user.first_name|capfirst|default:"Not provided" }}</span>
+                </div>
+                <div class="profile-detail"><span class="profile-detail-label">Last name</span>
+                    <span class="profile-detail-value">{{ profile.user.last_name|capfirst|default:"Not provided" }}</span>
+                </div>
+                <div class="profile-detail"><span class="profile-detail-label">Email address</span>
+                    <span class="profile-detail-value">{{ profile.user.email|default:"Not provided" }}</span>
+                </div>
+                <div class="profile-detail"><span class="profile-detail-label">Phone number</span
+                ><span class="profile-detail-value">{{ profile.phone_number|default:"Not provided" }}</span>
+                </div>
                 <div class="profile-detail">
                     <span class="profile-detail-label">City</span>
                     <span class="profile-detail-value">
@@ -44,7 +52,10 @@
 
                     </span>
                 </div>
-                <div class="profile-detail"><span class="profile-detail-label">Age</span><span class="profile-detail-value">{{ profile.age|default:"Not provided" }}</span></div>
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Age</span>
+                    <span class="profile-detail-value">{{ profile.age|default:"Not provided" }}</span>
+                </div>
             </div>
         </section>
 
@@ -59,18 +70,18 @@
 
         <nav class="profile-actions" aria-label="Account actions">
             <form class="profile-action-form" method="get" action="{% url 'edit' user.pk %}">
-                {% if request.user.pk == profile.user.pk %}
+                {% if request.user.pk == profile.user.pk and perms.accounts.change_profile %}
                     <button  class="button profile-action profile-action-edit" >Edit Profile</button>
                 {% endif %}
             </form>
 
             <form class="profile-action-form" method="get" action="{% url 'password-change' %}">
-                {% if request.user.pk == profile.user.pk %}
+                {% if request.user.pk == profile.user.pk and perms.accounts.change_profile %}
                     <button class="button button-outline profile-action" type="submit">Change Password</button>
                 {% endif %}
             </form>
             <form class="profile-action-form" method="get" action="{% url 'delete' request.user.pk %}">
-                {% if request.user.pk == profile.user.pk %}
+                {% if request.user.pk == profile.user.pk and perms.accounts.delete_profilebaseuser %}
                     <button class="button profile-action profile-action-delete" type="submit">Delete Account</button>
                 {% endif %}
             </form>

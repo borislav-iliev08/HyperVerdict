@@ -67,7 +67,7 @@
                         <option value="Real Estate" {% if request.GET.category == 'Real Estate' %}selected{% endif %}>Real Estate</option>
                     </select>
                     <button class="button expert-filter-submit" type="submit">Apply category</button>
-                     {% if request.user.role == 'Professional' %}
+                     {% if perms.experts.add_expertslisting %}
                          {% if not request.user.profile|does_user_have_listing%}
                              <a class="button expert-filter-submit expert-create-listing-button" href="{% url 'expert-create' %}">Create Listing <span aria-hidden="true">&rarr;</span></a>
                          {% endif %}

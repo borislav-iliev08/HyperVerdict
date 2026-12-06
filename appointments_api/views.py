@@ -13,6 +13,7 @@ from rest_framework.renderers import TemplateHTMLRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from appointments_api.models import Appointment
+from appointments_api.permissions import HasRequiredDjangoPermission
 from appointments_api.serializers import AppointmentCreateSerializer, AppointmentAvailabilitySerializer, AppointmentDecisionSerializer
 from appointments_api.services import get_available_appointment_slots
 from appointments_api.utils import enqueue_appointment_pending_email, enqueue_appointment_decision_email
@@ -22,7 +23,8 @@ from experts.models import ExpertsListing
 
 
 class AppointmentCreateAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated,HasRequiredDjangoPermission]
+    required_permission = 'appointments.add_appointment'
     renderer_classes = [TemplateHTMLRenderer]
     parser_classes = [FormParser, MultiPartParser, JSONParser]
     template_name = 'appointments/create.html'
@@ -61,7 +63,8 @@ class AppointmentCreateAPIView(APIView):
 
 
 class AppointmentListAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredDjangoPermission]
+    required_permission = 'appointments.view_appointment'
     renderer_classes = [TemplateHTMLRenderer]
     template_name = 'appointments/calendar-list.html'
 
@@ -113,7 +116,8 @@ class AppointmentListAPIView(APIView):
             'year': today.year,'pending_appointments':pending_appointments})
 
 class AppointmentAvailabilityAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredDjangoPermission]
+    required_permission = 'appointments.add_appointment'
 
     def get(self, request):
         serializer = AppointmentAvailabilitySerializer(data=request.query_params)
@@ -129,8 +133,8 @@ class AppointmentAvailabilityAPIView(APIView):
             'available_slots': [{'value': slot, 'label': label}for slot, label in available_slots]})
 
 class AppointmentDecisionAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-    parser_classes = [FormParser, MultiPartParser]
+    permission_classes = [IsAuthenticated, HasRequiredDjangoPermission]
+    required_permission = 'appointments.change_appointment'
 
     def post(self, request, pk):
         appointment = get_object_or_404(
@@ -154,7 +158,8 @@ class AppointmentDecisionAPIView(APIView):
         return redirect('appointment-list')
 
 class AppointmentDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasRequiredDjangoPermission]
+    required_permission = 'appointments.view_appointment'
     renderer_classes = [TemplateHTMLRenderer]
     template_name = 'appointments/detail.html'
 

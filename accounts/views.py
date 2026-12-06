@@ -1,7 +1,7 @@
 import logging
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.db import transaction
 from django.urls import reverse_lazy
@@ -44,16 +44,18 @@ class LogoutProfileView(LoginRequiredMixin,LogoutView):
     next_page = reverse_lazy('home')
 
 
-class DetailsProfileView(LoginRequiredMixin, DetailView):
+class DetailsProfileView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
     model=Profile
+    permission_required = 'accounts.view_profile'
     template_name = 'accounts/details.html'
 
     def get_queryset(self):
         return super().get_queryset().select_related('user')
     
 
-class DeleteProfileView(LoginRequiredMixin,DeleteView):
+class DeleteProfileView(LoginRequiredMixin,PermissionRequiredMixin,DeleteView):
     model= ProfileBaseUser
+    permission_required = 'accounts.delete_profilebaseuser'
     form_class = ProfileBaseUserDeleteForm
     template_name = 'accounts/delete.html'
     success_url = reverse_lazy('home')
@@ -68,15 +70,16 @@ class DeleteProfileView(LoginRequiredMixin,DeleteView):
         return self.form_valid(None)
 
 
-class UpdateProfileView(LoginRequiredMixin,UpdateView):
+class UpdateProfileView(LoginRequiredMixin,PermissionRequiredMixin,UpdateView):
     model = Profile
+    permission_required = 'accounts.change_profile'
     form_class = EditProfileForm
     template_name = 'accounts/edit.html'
     success_url = reverse_lazy('home')
 
     def get_queryset(self):
         query = super().get_queryset()
-        query = query.filter(pk=self.request.user.pk).select_related('user')
+        query = query.filter(pk=self.request.user.profile.pk).select_related('user')
         return query
 
 

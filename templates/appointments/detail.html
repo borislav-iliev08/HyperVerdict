@@ -30,7 +30,7 @@
                     <div><dt>End time</dt><dd>{{ appointment.end_at|date:'g:i A' }}</dd></div>
                     <div><dt>Created</dt><dd>{{ appointment.created_at|date:'F j, Y · g:i A' }}</dd></div>
                 </dl>
-                {% if can_decide %}
+                {% if can_decide and perms.appointments.change_appointment %}
                     <div class="expert-verify-action appointment-decision-actions">
                         <form method="post" action="{% url 'appointment-decision' appointment.pk %}">
                             {% csrf_token %}

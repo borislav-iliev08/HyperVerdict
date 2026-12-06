@@ -1,12 +1,10 @@
 from smtplib import SMTPException
-
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.db.models import Avg, Count, Q
 from django.urls import reverse_lazy
 from django.views.generic import FormView, TemplateView
-
 from experts.models import ExpertsListing
 from hyperverdict.forms import ContactForm
 from reviews.models import Review
@@ -25,10 +23,7 @@ class CommonHomeView(TemplateView):
             .annotate(
                 average_rating=Avg('reviews__rating', filter=public_ratings),
                 review_count=Count('reviews', filter=public_ratings, distinct=True),
-            )
-            .filter(review_count__gt=0)
-            .order_by('-average_rating', '-review_count', 'pk')[:5]
-        )
+            ).filter(review_count__gt=0).order_by('-average_rating', '-review_count', 'pk')[:5])
         context['latest_reviews'] = (
             Review.objects
             .filter(is_flagged=False)
