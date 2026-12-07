@@ -1,3 +1,6 @@
+from unittest.mock import patch
+
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from model_bakery import baker
@@ -17,12 +20,7 @@ class ExpertsFormsTests(TestCase):
             profile=self.expert_user.profile,
             experience_years=5,
             consultation_price=2,
-            proof_of_education=SimpleUploadedFile(
-                'existing-proof.pdf',
-                b'%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF',
-                content_type='application/pdf'))
-
-        self.addCleanup(self.listing.proof_of_education.delete,save=False)
+            proof_of_education='existing-proof.pdf')
 
         self.listing.specialization.add(self.specialization)
 
@@ -155,9 +153,17 @@ class ExpertsFormsTests(TestCase):
             'proof_of_education': 'fake.pdf',
         }
 
-        form = ExpertsListingDeleteForm(data=data,instance=self.listing)
+        with (
+            patch.object(self.listing.proof_of_education.storage, 'size', return_value=64),
+            patch.object(
+                self.listing.proof_of_education.storage,
+                'open',
+                return_value=ContentFile(b'%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF'),
+            ),
+        ):
+            form = ExpertsListingDeleteForm(data=data,instance=self.listing)
 
-        self.assertTrue(form.is_valid(), form.errors)
+            self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['title'], self.listing.title)
         self.assertEqual(form.cleaned_data['description'], self.listing.description)
         self.assertEqual(form.cleaned_data['experience_years'],self.listing.experience_years)
