@@ -18,7 +18,7 @@ Add the images to `docs/screenshots/` using the filenames below. The gallery is 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src=<img width="1856" height="972" alt="hyper home" src="https://github.com/user-attachments/assets/61786b95-950e-4b98-8b48-133f62ef85e4" /> alt="HyperVerdict home page" width="100%" />
+      <img src='<img width="1856" height="972" alt="hyper home" src="https://github.com/user-attachments/assets/61786b95-950e-4b98-8b48-133f62ef85e4" />' alt="HyperVerdict home page" width="100%" />
       <br /><strong>Home page</strong>
     </td>
     <td width="50%" align="center">
