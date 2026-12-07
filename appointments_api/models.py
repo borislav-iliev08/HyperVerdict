@@ -1,3 +1,4 @@
+from cloudinary_storage.storage import RawMediaCloudinaryStorage
 from django.core.validators import FileExtensionValidator
 from django.db import models
 from accounts.models import Profile
@@ -21,7 +22,14 @@ class Appointment(models.Model):
     status = models.CharField(max_length=16,choices=StatusChoice.choices,default=StatusChoice.PE)
     subject = models.CharField(max_length=50)
     description = models.TextField(max_length=200)
-    document = models.FileField(validators=[FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']),file_size_validator,validate_file_content])
+    document = models.FileField(
+        storage=RawMediaCloudinaryStorage(),
+        validators=[
+            FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']),
+            file_size_validator,
+            validate_file_content
+        ]
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

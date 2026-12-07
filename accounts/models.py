@@ -1,3 +1,4 @@
+from cloudinary_storage.storage import MediaCloudinaryStorage
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -56,7 +57,12 @@ class Profile(models.Model):
     user = models.OneToOneField(ProfileBaseUser,on_delete=models.CASCADE,primary_key=True)
     age = models.PositiveIntegerField(blank=True,null=True,validators=[MaxValueValidator(110),MinValueValidator(18)])
     phone_number = models.CharField(max_length=20,blank=True,null=True,unique=True)
-    profile_picture = models.ImageField(upload_to='accounts/',null=True,blank=True)
+    profile_picture = models.ImageField(
+        upload_to='accounts/',
+        storage=MediaCloudinaryStorage(),
+        null=True,
+        blank=True
+    )
     bio = models.TextField(blank=True,null=True,max_length=300)
     city = models.CharField(max_length=20,blank=True,null=True)
     created_at = models.DateTimeField(auto_now_add=True)
