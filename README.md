@@ -13,49 +13,40 @@ HyperVerdict is a web application where clients can discover professionals, revi
 
 ## Screenshots
 
-Add the images to `docs/screenshots/` using the filenames below. The gallery is arranged in pairs so the main application screens can be compared side by side.
+The screenshots below are embedded from images uploaded to the project's GitHub issues.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src=<img src="https://github.com/user-attachments/assets/61786b95-950e-4b98-8b48-133f62ef85e4"
-     alt="HyperVerdict home page"
-     width="100%" />
-    <br /><strong>Home page</strong>
+      <img src="https://github.com/user-attachments/assets/61786b95-950e-4b98-8b48-133f62ef85e4" alt="HyperVerdict home page" width="100%" />
+      <br /><strong>Home page</strong>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshots/professional-directory.png" alt="Professional directory" width="100%" />
-      <br /><strong>Professional directory</strong>
+      <img src="https://github.com/user-attachments/assets/8380bf41-4087-4d10-bf23-cfae27c5a6c5" alt="Professional listings" width="100%" />
+      <br /><strong>Professional listings</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/screenshots/appointments.png" alt="Appointment booking and calendar" width="100%" />
-      <br /><strong>Appointment booking and calendar</strong>
+      <img src="https://github.com/user-attachments/assets/8dc933c2-9f2f-4f77-ba4b-e39fbb8bdff5" alt="Appointments page" width="100%" />
+      <br /><strong>Appointments</strong>
+    </td>
+    <td width="50%" align="center">
+      <img src="https://github.com/user-attachments/assets/03b9731a-2f73-4446-8ea3-749ff0f85dab" alt="Messages page" width="100%" />
+      <br /><strong>Messages</strong>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/screenshots/messaging.png" alt="Messaging interface" width="100%" />
-      <br /><strong>Client and professional messaging</strong>
+      <img src="https://github.com/user-attachments/assets/fbb533b8-7cb2-4581-bc40-4e0adac3b807" alt="About Us page" width="100%" />
+      <br /><strong>About Us</strong>
     </td>
     <td width="50%" align="center">
-      <img src="docs/screenshots/listing-verification.png" alt="Administrator listing verification" width="100%" />
-      <br /><strong>Listing verification</strong>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/profile.png" alt="Account profile" width="100%" />
-      <br /><strong>Account and profile management</strong>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/contact.png" alt="Contact page" width="100%" />
-      <br /><strong>Contact page</strong>
+      <img src="https://github.com/user-attachments/assets/542b68c4-7b31-42cf-b855-89237af4a9f0" alt="Contact page" width="100%" />
+      <br /><strong>Contact</strong>
     </td>
   </tr>
 </table>
-
 ---
 
 ## Core features
