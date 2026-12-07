@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
+from kombu import Exchange, Queue
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -210,13 +211,19 @@ LOGIN_URL='login'
 CELERY_TIMEZONE=TIME_ZONE
 
 
+welcome_exchange = Exchange('welcome', type='direct')
+others_exchange = Exchange('others', type='direct')
+api_exchange = Exchange('api', type='direct')
+
 CELERY_TASK_DEFAULT_QUEUE = 'welcome'
-from kombu import Queue
+CELERY_TASK_DEFAULT_EXCHANGE = 'welcome'
+CELERY_TASK_DEFAULT_EXCHANGE_TYPE = 'direct'
+CELERY_TASK_DEFAULT_ROUTING_KEY = 'welcome'
 
 CELERY_TASK_QUEUES = (
-    Queue('welcome'),
-    Queue('others'),
-    Queue('api'),
+    Queue('welcome', welcome_exchange, routing_key='welcome'),
+    Queue('others', others_exchange, routing_key='others'),
+    Queue('api', api_exchange, routing_key='api'),
 )
 REDIS_URL = os.getenv(
     'REDIS_URL',
