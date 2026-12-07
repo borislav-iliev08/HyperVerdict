@@ -3,16 +3,29 @@
 **A Django-powered platform connecting clients with independent professionals.**
 
 HyperVerdict is a web application where clients can discover professionals, review their listings, request appointments, and communicate after an appointment is confirmed. Professionals can publish and manage their listings, respond to appointment requests, and communicate with clients. Administrators review submitted professional listings before they are marked as verified.
+<td width="50%" align="center">
+      <img src="https://github.com/user-attachments/assets/61786b95-950e-4b98-8b48-133f62ef85e4" alt="HyperVerdict home page" width="100%" />
+      <br /><strong>Home page</strong>
+  </td>
 
 [![Django](https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white)](https://djangoproject.com)
+
 [![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgresql.org)
+
 [![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io)
+
 [![Celery](https://img.shields.io/badge/Celery-37814A?style=for-the-badge&logo=celery&logoColor=white)](https://docs.celeryq.dev/)
+
 [![DRF](https://img.shields.io/badge/Django_REST_Framework-A30000?style=for-the-badge&logo=django&logoColor=white)](https://www.django-rest-framework.org/)
+
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)](https://cloudinary.com)
+
 [![Railway](https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://railway.com)
+
 [![Brevo](https://img.shields.io/badge/Brevo-0B996E?style=for-the-badge)](https://www.brevo.com/)
+
 [![WhiteNoise](https://img.shields.io/badge/WhiteNoise-Static_Files-444444?style=for-the-badge)](https://whitenoise.readthedocs.io/)
 
 
