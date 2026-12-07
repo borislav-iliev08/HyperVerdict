@@ -2,6 +2,7 @@
 **A Django-powered platform connecting clients with independent professionals.**
 
 HyperVerdict is a web application where clients can discover professionals, review their listings, request appointments, and communicate after an appointment is confirmed. Professionals can publish and manage their listings, respond to appointment requests, and communicate with clients. Administrators review submitted professional listings before they are marked as verified.
+
 <td width="50%" align="center">
       <img src="https://github.com/user-attachments/assets/f0aad29a-5c39-4612-9aa9-cb49cb9d468d" alt="HyperVerdict Banner" width="100%" />
       <br/>
@@ -23,7 +24,7 @@ HyperVerdict is a web application where clients can discover professionals, revi
 
 <p align="center">
   <a href="https://hyperverdict-production.up.railway.app">Live application</a> ·
-  
+
 </p>
 
 ---
@@ -187,8 +188,6 @@ The project is divided into five Django feature applications and the main projec
 
 ---
 
-
-
 ## Background processing
 
 Celery uses Redis as both the broker and result backend. Tasks are routed to three direct-exchange queues:
@@ -281,9 +280,25 @@ pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create a local `.env` file in the project root. Use the [environment variables](#environment-variables) section as a reference. Do not commit this file.
+Copy the committed `.env.example` file to `.env` in the project root.
 
-Make sure PostgreSQL and Redis are running and their connection URLs are available to Django.
+**Windows PowerShell**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux / macOS**
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and replace the example values with valid credentials and settings for your local environment.
+
+See the [Environment variables](#environment-variables) section below for the complete local testing configuration.
+
+Do not commit your `.env` file. It is excluded through `.gitignore`.
 
 ### 5. Apply migrations
 
@@ -363,6 +378,70 @@ The following variables are read by the application or its integrated services. 
 | `MEDIA_ROOT` | Optional local media root; defaults to the project `media/` directory. |
 
 `DATABASE_URL` takes precedence over the individual `DATABASE_*` settings. When `BREVO_API_KEY` is present, the configured email backend uses Anymail's Brevo backend; otherwise Django falls back to its SMTP backend.
+
+### Local testing configuration
+
+Use the following configuration as a starting point for your local `.env` file.
+
+Replace every placeholder with a valid value for your own machine and service accounts.
+
+```dotenv
+# Django
+SECRET_KEY=GENERATE_A_LOCAL_SECRET_KEY
+DEBUG=True
+
+# PostgreSQL - LOCAL DATABASE
+DATABASE_NAME=hyperverdict_local
+DATABASE_USER=postgres
+DATABASE_PASSWORD=YOUR_LOCAL_POSTGRES_PASSWORD
+DATABASE_HOST=127.0.0.1
+DATABASE_PORT=5432
+
+# Hosts
+ALLOWED_HOSTS=localhost,127.0.0.1
+CSRF_TRUSTED_ORIGINS=
+
+# Brevo SMTP configuration
+EMAIL_HOST=smtp-relay.brevo.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=YOUR_BREVO_SMTP_LOGIN
+EMAIL_HOST_PASSWORD=YOUR_BREVO_SMTP_KEY
+EMAIL_USE_TLS=True
+
+# Verified sender and contact recipient
+DEFAULT_FROM_EMAIL="HyperVerdict <YOUR_VERIFIED_EMAIL>"
+CONTACT_EMAIL=YOUR_RECEIVING_EMAIL
+
+# Brevo API
+BREVO_API_KEY=YOUR_BREVO_API_V3_KEY
+
+# Cloudinary
+CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME
+
+# Redis
+REDIS_URL=redis://127.0.0.1:6379/0
+
+# Local security settings
+SECURE_SSL_REDIRECT=False
+SESSION_COOKIE_SECURE=False
+CSRF_COOKIE_SECURE=False
+```
+
+**Important local configuration notes:**
+
+- Create a PostgreSQL database named `hyperverdict_local` and use the matching local username and password.
+- Make sure PostgreSQL is running on `127.0.0.1:5432`.
+- Make sure Redis is running on `127.0.0.1:6379`. Redis is used by Celery and Django's cache backend, including the rate-limit middleware.
+- Provide valid Cloudinary credentials to test profile-picture and document uploads.
+- For real email delivery, provide a valid Brevo API v3 key and a sender address verified in Brevo.
+- The SMTP credentials are used when the Brevo API key is not configured. When `BREVO_API_KEY` is present, Anymail uses the Brevo API backend instead.
+- `EMAIL_HOST` must still be configured because the contact form checks its presence before allowing message submission.
+- Generate a unique local Django secret key. Do not reuse the example value.
+- Keep `DEBUG=True` and the secure redirect/cookie flags set to `False` only for local HTTP development.
+
+**The application will not be fully functional if the example placeholders are left unchanged.** All required environment variables must contain valid values, and PostgreSQL and Redis must be running. Cloudinary and Brevo credentials are required for testing their respective integrations.
+
+Keep your real `.env` file private. Only `.env.example` should be committed to GitHub.
 
 ---
 
