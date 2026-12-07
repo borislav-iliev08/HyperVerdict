@@ -41,8 +41,14 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG') == 'True'
 
-ALLOWED_HOSTS = [i.strip() for i in os.getenv('ALLOWED_HOSTS').split(',')]
-
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -70,6 +76,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -78,7 +85,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'hyperverdict.middlewares.RateLimitMiddleware',
 ]
-
 ROOT_URLCONF = 'hyperverdict.urls'
 
 TEMPLATES = [
@@ -148,21 +154,31 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
-STATICFILES_DIRS=[
-    BASE_DIR/'statics/'
-]
-MEDIA_URL='/media/'
-MEDIA_ROOT=BASE_DIR/'media'
+STATIC_URL = '/static/'
 
+STATICFILES_DIRS = [
+    BASE_DIR / 'statics/'
+]
+
+STATIC_ROOT = BASE_DIR / 'staticfiles/'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
 LOGIN_REDIRECT_URL='home'
 LOGOUT_REDIRECT_URL='home'
 LOGIN_URL='login'
-STATIC_ROOT=BASE_DIR/'staticfiles/'
+
 
 CELERY_TIMEZONE=TIME_ZONE
-CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
-CELERY_RESULT_BACKEND = 'redis://127.0.0.1:6379/0'
+
 
 CELERY_TASK_DEFAULT_QUEUE = 'welcome'
 from kombu import Queue
@@ -172,10 +188,18 @@ CELERY_TASK_QUEUES = (
     Queue('others'),
     Queue('api'),
 )
+REDIS_URL = os.getenv(
+    'REDIS_URL',
+    'redis://127.0.0.1:6379/0'
+)
+
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL
+
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': 'redis://127.0.0.1:6379/1',
+        'LOCATION': REDIS_URL,
         'KEY_PREFIX': 'hyperverdict',
     }
 }
