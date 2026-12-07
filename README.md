@@ -1,10 +1,9 @@
 # HyperVerdict
-
 **A Django-powered platform connecting clients with independent professionals.**
 
 HyperVerdict is a web application where clients can discover professionals, review their listings, request appointments, and communicate after an appointment is confirmed. Professionals can publish and manage their listings, respond to appointment requests, and communicate with clients. Administrators review submitted professional listings before they are marked as verified.
 <td width="50%" align="center">
-      <img src="https://github.com/user-attachments/assets/61786b95-950e-4b98-8b48-133f62ef85e4" alt="HyperVerdict home page" width="100%" />
+      <img src="https://github.com/user-attachments/assets/f0aad29a-5c39-4612-9aa9-cb49cb9d468d" alt="HyperVerdict Banner" width="100%" />
       <br /><strong>Home page</strong>
   </td>
 
