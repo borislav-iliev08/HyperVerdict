@@ -1,9 +1,9 @@
-from cloudinary_storage.storage import RawMediaCloudinaryStorage
 from django.core.validators import MaxValueValidator, MinValueValidator, FileExtensionValidator
 from django.db import models
 
 from accounts.models import Profile
 from experts.valdators import file_size_validator, validate_file_content
+from experts.storage import ProofOfEducationCloudinaryStorage
 
 
 # Create your models here.
@@ -19,7 +19,7 @@ class ExpertsListing(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     proof_of_education = models.FileField(
-        storage=RawMediaCloudinaryStorage(),
+        storage=ProofOfEducationCloudinaryStorage(),
         validators=[
             FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']),
             file_size_validator,
