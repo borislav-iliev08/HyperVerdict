@@ -22,10 +22,9 @@ HyperVerdict is a web application where clients can discover professionals, revi
 </p>
 
 
-<p align="center">
-  <a href="https://hyperverdict-production.up.railway.app">Live application</a> ·
-
-</p>
+<h2 align="center">
+  <a href="https://hyperverdict-production.up.railway.app">LIVE APPLICATION</a>
+</h2>
 
 ---
 
@@ -459,24 +458,7 @@ The repository includes test modules covering appointment views and serializers,
 
 ---
 
-## Production deployment
 
-The current production deployment uses Railway and separates the web application from background processing.
-
-| Component | Responsibility |
-|---|---|
-| Railway web service | Runs Django through Gunicorn. |
-| Railway worker service | Runs Celery workers for the `welcome`, `others`, and `api` queues. |
-| Railway PostgreSQL | Persistent relational database. |
-| Railway Redis | Celery broker/result backend and Django cache. |
-| Cloudinary | Profile-picture and uploaded-document storage. |
-| Brevo | Transactional email delivery through the Anymail integration. |
-
-Production configuration is supplied through Railway environment variables. Static files are collected during deployment and served with WhiteNoise. Database schema changes are applied using Django migrations.
-
-**Live application:** <https://hyperverdict-production.up.railway.app/>
-
----
 
 ## Project structure
 
