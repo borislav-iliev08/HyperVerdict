@@ -22,7 +22,7 @@ HyperVerdict is a web application where clients can discover professionals, revi
 
 
 <p align="center">
-  <a href="https://hyperverdict-production.up.railway.app/">Live application</a> ·
+  <a href="[https://hyperverdict-production.up.railway.app/](https://hyperverdict-production.up.railway.app)">Live application</a> ·
   
 </p>
 
