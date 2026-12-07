@@ -791,7 +791,7 @@ article.profile-card .profile-actions .profile-action{width:100%;height:46px;min
 .expert-card-meta svg{width:14px;height:14px;color:var(--gold)}
 .expert-verified{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 8px;border:1px solid rgba(102,187,138,.3);border-radius:999px;background:rgba(102,187,138,.08);color:#8BCBA5;font-size:9px;font-weight:600}
 .expert-verified span{display:grid;width:13px;height:13px;place-items:center;border-radius:50%;background:rgba(102,187,138,.18);font-size:9px}
-.expert-card-description{margin:16px 0 0;padding-top:13px;border-top:1px solid rgba(53,70,95,.48);color:var(--secondary);font-size:11px;line-height:1.75}
+.expert-card-description{min-width:0;max-width:100%;overflow-wrap:anywhere;margin:16px 0 0;padding-top:13px;border-top:1px solid rgba(53,70,95,.48);color:var(--secondary);font-size:11px;line-height:1.75}
 .expert-specializations{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
 .expert-specialization-chip{padding:5px 10px;border-color:rgba(77,96,121,.58);background:rgba(32,47,70,.72);color:var(--secondary);font-size:9px}
 .expert-card-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:auto;padding:12px 0;border-top:1px solid rgba(53,70,95,.55)}
