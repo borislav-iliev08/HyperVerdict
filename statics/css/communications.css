@@ -11,3 +11,4 @@
 @keyframes menu-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:620px){.message-bubble-line{gap:4px}.message-menu summary{width:28px;height:32px}.message-menu-popover{width:158px}.message-row-outgoing{max-width:96%}}
 @media(prefers-reduced-motion:reduce){.message-menu-popover{animation:none}}
+.message-meta time{display:inline-flex;align-items:center;gap:4px}.message-time-icon{width:11px;height:11px;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;flex:none}.message-bubble-outgoing.message-bubble-seen{background:linear-gradient(135deg,#6689a8,#52748f);color:#fff}.message-meta .read-status{color:#8fc9a2;font-weight:600}

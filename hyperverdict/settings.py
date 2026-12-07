@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 import dotenv
-from django.views.defaults import ERROR_404_TEMPLATE_NAME, ERROR_500_TEMPLATE_NAME, ERROR_403_TEMPLATE_NAME
+
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -76,6 +76,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'hyperverdict.middlewares.RateLimitMiddleware',
 ]
 
 ROOT_URLCONF = 'hyperverdict.urls'
@@ -171,9 +172,13 @@ CELERY_TASK_QUEUES = (
     Queue('others'),
     Queue('api'),
 )
-ERROR_404_TEMPLATE_NAME = 'templates/404.html'
-ERROR_500_TEMPLATE_NAME = 'templates/500.html'
-ERROR_403_TEMPLATE_NAME = 'templates/403.html'
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/1',
+        'KEY_PREFIX': 'hyperverdict',
+    }
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

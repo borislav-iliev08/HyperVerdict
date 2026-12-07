@@ -31,7 +31,7 @@
                         <article class="message-row message-row-outgoing">
                             <div class="message-content-wrap">
                                 <div class="message-bubble-line">
-                                    <div class="message-bubble message-bubble-outgoing{% if message.is_deleted %} message-bubble-deleted{% endif %}">{% if message.is_deleted %}Message was deleted{% else %}{{ message.content|linebreaksbr }}{% endif %}</div>
+                                    <div class="message-bubble message-bubble-outgoing{% if message.is_read %} message-bubble-seen{% endif %}{% if message.is_deleted %} message-bubble-deleted{% endif %}">{% if message.is_deleted %}Message was deleted{% else %}{{ message.content|linebreaksbr }}{% endif %}</div>
                                     {% if not message.is_deleted and perms.communications.change_message %}
                                         <details class="message-menu">
                                             <summary aria-label="Message options" title="Message options"><span aria-hidden="true">&#8942;</span></summary>
@@ -42,7 +42,7 @@
                                         </details>
                                     {% endif %}
                                 </div>
-                                <div class="message-meta"><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:'g:i A' }}</time>{% if message.is_read %}<span class="read-status">Read</span>{% endif %}</div>
+                                <div class="message-meta"><time datetime="{{ message.created_at|date:'c' }}"><svg class="message-time-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.4 1.5"/></svg>{{ message.created_at|date:'g:i A' }}</time>{% if message.is_read %}<span class="read-status">Seen</span>{% endif %}</div>
                             </div>
                         </article>
                     {% else %}
@@ -50,7 +50,7 @@
                             <span class="chat-avatar chat-avatar-message">{% if message.sender.profile_picture %}<img src="{{ message.sender.profile_picture.url }}" alt="">{% else %}<img src="{% static 'images/default-avatar.svg' %}" alt="">{% endif %}</span>
                             <div class="message-content-wrap"><div class="message-sender">{{ message.sender.user|form_user_name|default:message.sender.user.email }}</div>
                                 <div class="message-bubble message-bubble-incoming{% if message.is_deleted %} message-bubble-deleted{% endif %}">{% if message.is_deleted %}Message was deleted{% else %}{{ message.content|linebreaksbr }}{% endif %}</div>
-                                <div class="message-meta"><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:'g:i A' }}</time></div>
+                                <div class="message-meta"><time datetime="{{ message.created_at|date:'c' }}"><svg class="message-time-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.5V8l2.4 1.5"/></svg>{{ message.created_at|date:'g:i A' }}</time></div>
                             </div>
                         </article>
                     {% endif %}
