@@ -170,32 +170,7 @@ The project is divided into five Django feature applications and the main projec
 
 ---
 
-## Data model
 
-The main domain models are:
-
-| Model | Purpose |
-|---|---|
-| `ProfileBaseUser` | Custom email-based authentication user with Customer or Professional role. |
-| `Profile` | One-to-one profile linked to the custom user. |
-| `ExpertsListing` | Professional listing linked one-to-one to a profile. Includes description, city, experience, consultation price, specialization, verification state, and education proof. |
-| `Specializations` | Categorized professional specializations. |
-| `Review` | Feedback written by a profile and linked to a professional listing. |
-| `Appointment` | Appointment request linked to a client profile and a professional listing. |
-| `Conversation` | Conversation between a client profile and a professional profile. |
-| `Message` | Message belonging to a conversation and sent by a profile. |
-
-Important relationships include:
-
-- `ProfileBaseUser` → `Profile`: one-to-one.
-- `Profile` → `ExpertsListing`: one-to-one.
-- `ExpertsListing` ↔ `Specializations`: many-to-many.
-- `ExpertsListing` → `Review`: one-to-many.
-- `Appointment` → `Profile` (client) and `ExpertsListing`.
-- `Conversation` → client and professional `Profile` records.
-- `Conversation` → `Message`: one-to-many.
-
----
 
 ## Background processing
 
