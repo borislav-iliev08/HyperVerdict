@@ -1,12 +1,13 @@
 # HyperVerdict
+
 **A Django-powered platform connecting clients with independent professionals.**
 
 HyperVerdict is a web application where clients can discover professionals, review their listings, request appointments, and communicate after an appointment is confirmed. Professionals can publish and manage their listings, respond to appointment requests, and communicate with clients. Administrators review submitted professional listings before they are marked as verified.
 
 <td width="50%" align="center">
-      <img src="https://github.com/user-attachments/assets/f0aad29a-5c39-4612-9aa9-cb49cb9d468d" alt="HyperVerdict Banner" width="100%" />
-      <br/>
-  </td>
+  <img src="https://github.com/user-attachments/assets/f0aad29a-5c39-4612-9aa9-cb49cb9d468d" alt="HyperVerdict Banner" width="100%" />
+  <br/>
+</td>
 
 <p align="center">
   <a href="https://djangoproject.com"><img src="https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white"></a>&nbsp;&nbsp;
@@ -15,16 +16,29 @@ HyperVerdict is a web application where clients can discover professionals, revi
   <a href="https://redis.io"><img src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white"></a>&nbsp;&nbsp;
   <a href="https://docs.celeryq.dev/"><img src="https://img.shields.io/badge/Celery-37814A?style=for-the-badge&logo=celery&logoColor=white"></a>&nbsp;&nbsp;
   <a href="https://www.django-rest-framework.org/"><img src="https://img.shields.io/badge/Django_REST_Framework-A30000?style=for-the-badge&logo=django&logoColor=white"></a>&nbsp;&nbsp;
-  <a href="https://cloudinary.com"><img src="https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white"></a>&nbsp;&nbsp;
-  <a href="https://railway.com"><img src="https://img.shields.io/badge/Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white"></a>&nbsp;&nbsp;
-  <a href="https://www.brevo.com/"><img src="https://img.shields.io/badge/Brevo-0B996E?style=for-the-badge"></a>&nbsp;&nbsp;
-  <a href="https://whitenoise.readthedocs.io/"><img src="https://img.shields.io/badge/WhiteNoise-Static_Files-444444?style=for-the-badge"></a>
+  <a href="https://www.brevo.com/"><img src="https://img.shields.io/badge/Brevo_SMTP-0B996E?style=for-the-badge"></a>
 </p>
-
 
 <h2 align="center">
   <a href="https://hyperverdict-production.up.railway.app">LIVE APPLICATION</a>
 </h2>
+
+---
+
+## Branch strategy
+
+The repository contains two branches with different purposes:
+
+| Branch | Purpose |
+|---|---|
+| `main` | Production version used by the live application. |
+| `master` | Local development and testing version. |
+
+**The local installation instructions in this README use the `master` branch intentionally.**
+
+The `master` branch represents the project version before the production deployment changes. It uses local PostgreSQL, Redis, local media storage, and SMTP configuration.
+
+The live application continues to run independently from `main`. Cloning `master` is intended for developers who want to install, inspect, and test the project locally.
 
 ---
 
@@ -64,6 +78,7 @@ The screenshots below are embedded from images uploaded to the project's GitHub 
     </td>
   </tr>
 </table>
+
 ---
 
 ## Core features
@@ -151,14 +166,13 @@ The `Clients` and `Experts` groups are populated with Django model permissions t
 | Backend | Python, Django 5.2, Django Class-Based Views |
 | API | Django REST Framework, `APIView`, serializers, permission classes |
 | Authentication and authorization | Django authentication, custom user model, groups, model permissions, session authentication |
-| Database | PostgreSQL, `dj-database-url`, `psycopg2-binary` |
+| Database | PostgreSQL, `psycopg2` |
 | Background jobs | Celery 5.7, Redis, Kombu |
-| Media storage | Cloudinary, `django-cloudinary-storage` |
-| Email | Django email framework, Anymail, Brevo API; SMTP fallback for local environments |
-| Static files | WhiteNoise, Django staticfiles, compressed manifest storage |
+| Email | Django email framework, SMTP, Brevo SMTP relay |
+| Media storage | Django local file storage |
+| Static files | Django staticfiles |
 | Forms and validation | Django Forms, DRF serializers, custom validators, Pillow, `python-magic` |
 | Testing | Django `TestCase`, DRF `APIRequestFactory`, `force_authenticate`, `model-bakery`, `unittest.mock` |
-| Hosting | Railway |
 
 The application uses Django templates for its server-rendered interface and Django REST Framework for the appointment availability endpoint.
 
@@ -199,19 +213,23 @@ Celery uses Redis as both the broker and result backend. Tasks are routed to thr
 
 Tasks use retry handling for recoverable failures. Queue dispatch is separated from the request flow so email delivery and conversation creation do not need to complete inside the user's page request.
 
+For local development, Redis must be running before starting the Celery worker or using functionality that depends on the Redis cache.
+
 ---
 
 ## File storage and validation
 
-Cloudinary is used for uploaded media:
+The `master` branch uses Django's local filesystem storage.
 
-- Profile pictures use `MediaCloudinaryStorage`.
-- Professional education proofs use `RawMediaCloudinaryStorage`.
-- Appointment documents use `RawMediaCloudinaryStorage`.
+Uploaded files are stored locally under the project's media directory:
+
+- Profile pictures are stored locally.
+- Professional education proofs are stored locally.
+- Appointment documents are stored locally.
 
 The education-proof and appointment-document fields accept PDF, JPG, JPEG, and PNG files. Custom validators check the uploaded file's detected MIME type and enforce a maximum file size of **20 MB**.
 
-Static assets are collected by Django and served in production through WhiteNoise using `CompressedManifestStaticFilesStorage`.
+Static files are managed through Django's staticfiles application. During local development, Django's development server serves the collected or discovered static assets.
 
 ---
 
@@ -222,51 +240,55 @@ The project includes the following security and access-control measures:
 - Custom Django user model with email as the authentication identifier.
 - Django password validation, including a project-specific minimum-length validator.
 - CSRF middleware and Django's session-based authentication.
-- Environment-driven `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` configuration.
-- Environment-driven HTTPS redirect and secure session/CSRF cookie settings.
-- `SECURE_PROXY_SSL_HEADER` for HTTPS detection behind a reverse proxy.
-- `X_FRAME_OPTIONS = 'SAMEORIGIN'`.
+- Environment-driven `ALLOWED_HOSTS` configuration.
 - Permission checks for protected actions.
 - Ownership-aware querysets for profile, listing, appointment, review, and conversation operations.
 - Custom request-rate limiting middleware: 15 requests per session during a one-second window, excluding static and media paths.
 - File extension, MIME type, and file-size validation for uploaded documents.
 - Secrets and local environment files excluded from version control through `.gitignore`.
 
-Production secrets and service credentials must be configured as environment variables and must not be committed to the repository.
+The local `.env` file contains machine-specific configuration and must not be committed to the repository.
 
 ---
 
 ## Local development
 
+**This section installs the `master` branch.**
+
+The `master` branch is intended for local development and testing. It uses a local PostgreSQL database, a local Redis instance, local media storage, and SMTP email configuration.
+
+The instructions below do not install the production version from `main`.
+
 ### Prerequisites
 
-- Python 3.13 (the current Railway runtime used for this project).
+- Python 3.10 or newer.
 - PostgreSQL.
 - Redis.
-- A Cloudinary account for profile pictures and uploaded files.
-- A Brevo API key and verified sender address for API-based email delivery, or SMTP credentials for a local fallback.
+- Brevo SMTP credentials and a verified sender address for real email delivery.
 - Git.
 
-### 1. Clone the repository
+### 1. Clone the master branch
 
 ```bash
 git clone --branch master --single-branch https://github.com/borislav-iliev08/HyperVerdict.git
 cd HyperVerdict
 ```
 
+The `--branch master` option is intentional: it selects the local-development version of the project.
+
 ### 2. Create and activate a virtual environment
 
 **Windows PowerShell**
 
 ```powershell
-py -3.13 -m venv .venv
+py -3.10 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
 **Linux / macOS**
 
 ```bash
-python3.13 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
@@ -295,29 +317,51 @@ cp .env.example .env
 
 Open `.env` and replace the example values with valid credentials and settings for your local environment.
 
-See the [Environment variables](#environment-variables) section below for the complete local testing configuration.
+See the [Environment variables](#environment-variables) section below for the required configuration.
 
 Do not commit your `.env` file. It is excluded through `.gitignore`.
 
-### 5. Apply migrations
+### 5. Configure the local PostgreSQL database
+
+Create a PostgreSQL database using the same name configured in `.env`.
+
+For the example configuration, the database name is:
+
+```text
+hyperverdict_local
+```
+
+Make sure PostgreSQL is running and that the database username and password match your `.env` configuration.
+
+### 6. Start Redis
+
+Make sure Redis is running locally and available at:
+
+```text
+127.0.0.1:6379
+```
+
+Redis is used by Celery and Django's Redis cache backend. The connection is configured directly in the `master` branch settings.
+
+### 7. Apply migrations
 
 ```bash
 python manage.py migrate
 ```
 
-### 6. Create an administrator account
+### 8. Create an administrator account
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 7. Collect static files
+### 9. Collect static files
 
 ```bash
 python manage.py collectstatic --noinput
 ```
 
-### 8. Start the Django development server
+### 10. Start the Django development server
 
 ```bash
 python manage.py runserver
@@ -325,7 +369,7 @@ python manage.py runserver
 
 Open <http://127.0.0.1:8000/> in your browser.
 
-### 9. Start a Celery worker
+### 11. Start a Celery worker
 
 Run this in a separate terminal with the virtual environment activated and Redis available.
 
@@ -341,42 +385,31 @@ celery -A hyperverdict.celery:app worker -Q welcome,others,api --loglevel=INFO -
 celery -A hyperverdict.celery:app worker -Q welcome,others,api --loglevel=INFO
 ```
 
-For local development, a single worker can listen to all three queues. The production deployment can run queue-specific workers separately.
+For local development, a single worker can listen to all three queues.
 
 ---
 
 ## Environment variables
 
-The following variables are read by the application or its integrated services. Configure only the values relevant to the environment you are running.
+The following variables are used by the `master` branch.
 
 | Variable | Purpose |
 |---|---|
 | `SECRET_KEY` | Django cryptographic signing key. Keep it secret. |
-| `DEBUG` | Enables Django debug mode when set to `True`. Use `False` in production. |
+| `DEBUG` | Enables Django debug mode when set to `True`. |
 | `ALLOWED_HOSTS` | Comma-separated allowed hostnames. |
-| `CSRF_TRUSTED_ORIGINS` | Comma-separated trusted origins, including the scheme (for example, `https://example.com`). |
-| `DATABASE_URL` | PostgreSQL connection URL. |
-| `DATABASE_NAME` | Database name when `DATABASE_URL` is not used. |
-| `DATABASE_USER` | Database user when `DATABASE_URL` is not used. |
-| `DATABASE_PASSWORD` | Database password when `DATABASE_URL` is not used. |
-| `DATABASE_HOST` | Database host when `DATABASE_URL` is not used. |
-| `DATABASE_PORT` | Database port when `DATABASE_URL` is not used. |
-| `REDIS_URL` | Redis connection URL used by Celery and Django's cache backend. |
-| `CLOUDINARY_URL` | Cloudinary connection URL used by Cloudinary storage. |
-| `BREVO_API_KEY` | Brevo API key used by Anymail. |
+| `DATABASE_NAME` | Local PostgreSQL database name. |
+| `DATABASE_USER` | Local PostgreSQL username. |
+| `DATABASE_PASSWORD` | Local PostgreSQL password. |
+| `DATABASE_HOST` | PostgreSQL host. |
+| `DATABASE_PORT` | PostgreSQL port. |
+| `EMAIL_HOST` | SMTP server hostname. |
+| `EMAIL_PORT` | SMTP port. Defaults to `587`. |
+| `EMAIL_HOST_USER` | SMTP username. |
+| `EMAIL_HOST_PASSWORD` | SMTP password or SMTP key. |
+| `EMAIL_USE_TLS` | Enables TLS for SMTP delivery. |
 | `DEFAULT_FROM_EMAIL` | Sender address used for outbound application emails. |
 | `CONTACT_EMAIL` | Destination address for contact-form messages. |
-| `EMAIL_HOST` | SMTP host; also used by the current contact-form availability check. |
-| `EMAIL_PORT` | SMTP port (defaults to `587`). |
-| `EMAIL_HOST_USER` | SMTP username when SMTP delivery is used. |
-| `EMAIL_HOST_PASSWORD` | SMTP password when SMTP delivery is used. |
-| `EMAIL_USE_TLS` | SMTP TLS setting (defaults to `True`). |
-| `SECURE_SSL_REDIRECT` | Enables HTTPS redirection when set to `true`. |
-| `SESSION_COOKIE_SECURE` | Sends session cookies over HTTPS when enabled. |
-| `CSRF_COOKIE_SECURE` | Sends CSRF cookies over HTTPS when enabled. |
-| `MEDIA_ROOT` | Optional local media root; defaults to the project `media/` directory. |
-
-`DATABASE_URL` takes precedence over the individual `DATABASE_*` settings. When `BREVO_API_KEY` is present, the configured email backend uses Anymail's Brevo backend; otherwise Django falls back to its SMTP backend.
 
 ### Local testing configuration
 
@@ -398,47 +431,31 @@ DATABASE_PORT=5432
 
 # Hosts
 ALLOWED_HOSTS=localhost,127.0.0.1
-CSRF_TRUSTED_ORIGINS=
 
-# Brevo SMTP configuration
+# Brevo SMTP
 EMAIL_HOST=smtp-relay.brevo.com
 EMAIL_PORT=587
 EMAIL_HOST_USER=YOUR_BREVO_SMTP_LOGIN
 EMAIL_HOST_PASSWORD=YOUR_BREVO_SMTP_KEY
 EMAIL_USE_TLS=True
 
-# Verified sender and contact recipient
+# Email
 DEFAULT_FROM_EMAIL="HyperVerdict <YOUR_VERIFIED_EMAIL>"
 CONTACT_EMAIL=YOUR_RECEIVING_EMAIL
-
-# Brevo API
-BREVO_API_KEY=YOUR_BREVO_API_V3_KEY
-
-# Cloudinary
-CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME
-
-# Redis
-REDIS_URL=redis://127.0.0.1:6379/0
-
-# Local security settings
-SECURE_SSL_REDIRECT=False
-SESSION_COOKIE_SECURE=False
-CSRF_COOKIE_SECURE=False
 ```
 
 **Important local configuration notes:**
 
 - Create a PostgreSQL database named `hyperverdict_local` and use the matching local username and password.
 - Make sure PostgreSQL is running on `127.0.0.1:5432`.
-- Make sure Redis is running on `127.0.0.1:6379`. Redis is used by Celery and Django's cache backend, including the rate-limit middleware.
-- Provide valid Cloudinary credentials to test profile-picture and document uploads.
-- For real email delivery, provide a valid Brevo API v3 key and a sender address verified in Brevo.
-- The SMTP credentials are used when the Brevo API key is not configured. When `BREVO_API_KEY` is present, Anymail uses the Brevo API backend instead.
-- `EMAIL_HOST` must still be configured because the contact form checks its presence before allowing message submission.
+- Make sure Redis is running on `127.0.0.1:6379`.
+- Provide valid Brevo SMTP credentials and a verified sender address for real email delivery.
 - Generate a unique local Django secret key. Do not reuse the example value.
-- Keep `DEBUG=True` and the secure redirect/cookie flags set to `False` only for local HTTP development.
+- Keep `DEBUG=True` for local HTTP development.
+- The `master` branch does not use `DATABASE_URL`, `REDIS_URL`, `CLOUDINARY_URL`, or `BREVO_API_KEY`.
+- Redis connection settings are configured directly in the project settings rather than through `.env`.
 
-**The application will not be fully functional if the example placeholders are left unchanged.** All required environment variables must contain valid values, and PostgreSQL and Redis must be running. Cloudinary and Brevo credentials are required for testing their respective integrations.
+**The application will not be fully functional if the example placeholders are left unchanged.** PostgreSQL and Redis must be running, and the environment variables must contain valid local settings.
 
 Keep your real `.env` file private. Only `.env.example` should be committed to GitHub.
 
@@ -454,11 +471,9 @@ python manage.py test
 
 The project test suite uses Django's testing tools, Django REST Framework's `APIRequestFactory` and `force_authenticate`, `model-bakery` for model fixtures, and `unittest.mock` for isolating external side effects such as queued tasks.
 
-The repository includes test modules covering appointment views and serializers, professional-listing models, and file validation. Run the Django test command from the project root after installing the development dependencies.
+The repository includes test modules covering appointment views and serializers, professional-listing models, and file validation. Run the Django test command from the project root after installing the dependencies.
 
 ---
-
-
 
 ## Project structure
 
