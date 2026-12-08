@@ -413,36 +413,9 @@ The following variables are used by the `master` branch.
 
 ### Local testing configuration
 
-Use the following configuration as a starting point for your local `.env` file.
+Use the following configuration in `.env.example` as a starting point for your local `.env` file.
 
-Replace every placeholder with a valid value for your own machine and service accounts.
-
-```dotenv
-# Django
-SECRET_KEY=GENERATE_A_LOCAL_SECRET_KEY
-DEBUG=True
-
-# PostgreSQL - LOCAL DATABASE
-DATABASE_NAME=hyperverdict_local
-DATABASE_USER=postgres
-DATABASE_PASSWORD=YOUR_LOCAL_POSTGRES_PASSWORD
-DATABASE_HOST=127.0.0.1
-DATABASE_PORT=5432
-
-# Hosts
-ALLOWED_HOSTS=localhost,127.0.0.1
-
-# Brevo SMTP
-EMAIL_HOST=smtp-relay.brevo.com
-EMAIL_PORT=587
-EMAIL_HOST_USER=YOUR_BREVO_SMTP_LOGIN
-EMAIL_HOST_PASSWORD=YOUR_BREVO_SMTP_KEY
-EMAIL_USE_TLS=True
-
-# Email
-DEFAULT_FROM_EMAIL="HyperVerdict <YOUR_VERIFIED_EMAIL>"
-CONTACT_EMAIL=YOUR_RECEIVING_EMAIL
-```
+Replace every placeholder in  with a valid value for your own machine and service accounts.
 
 **Important local configuration notes:**
 
