@@ -263,7 +263,7 @@ The instructions below do not install the production version from `main`.
 
 - Python 3.10 or newer.
 - PostgreSQL.
-- Redis.
+- Docker Desktop (for running Redis locally).
 - Brevo SMTP credentials and a verified sender address for real email delivery.
 - Git.
 
@@ -333,15 +333,57 @@ hyperverdict_local
 
 Make sure PostgreSQL is running and that the database username and password match your `.env` configuration.
 
-### 6. Start Redis
+### 6. Start Redis with Docker
 
-Make sure Redis is running locally and available at:
+Redis must be running before you start the Django application or the Celery worker.
 
-```text
-127.0.0.1:6379
+**First, start Docker Desktop** and wait until the Docker Engine is fully running.
+
+Then open PowerShell and create the Redis container:
+
+```powershell
+docker run -d --name hyperverdict-redis --restart unless-stopped -p 6379:6379 redis:7-alpine
 ```
 
-Redis is used by Celery and Django's Redis cache backend. The connection is configured directly in the `master` branch settings.
+This command downloads the Redis image if needed, creates a container named `hyperverdict-redis`, and exposes Redis on your local machine at port `6379`.
+
+Verify that Redis is responding:
+
+```powershell
+docker exec hyperverdict-redis redis-cli ping
+```
+
+Expected response:
+
+```text
+PONG
+```
+
+**For subsequent starts**, after the container has already been created, use:
+
+```powershell
+docker start hyperverdict-redis
+```
+
+Do not run the initial `docker run` command again if the container already exists.
+
+**Redis connection configuration**
+
+The `master` branch already contains the Redis connection addresses in `hyperverdict/settings.py`:
+
+| Component | Redis URL |
+|---|---|
+| Celery broker | `redis://127.0.0.1:6379/0` |
+| Celery result backend | `redis://127.0.0.1:6379/0` |
+| Django cache | `redis://127.0.0.1:6379/1` |
+
+The `/0` and `/1` suffixes select separate logical databases inside the same Redis server. You do not need to connect Redis to PostgreSQL manually.
+
+PostgreSQL remains the primary application database. Redis is a separate service used for Celery background tasks and Django caching.
+
+**Important:** The Docker container must expose Redis on `127.0.0.1:6379` to match the default `master` settings. If you choose a different host port, update all three Redis URLs in `hyperverdict/settings.py` to use that port.
+
+If port `6379` is already occupied by another Redis service or container, stop that service or use a different port and update the project settings accordingly.
 
 ### 7. Apply migrations
 
@@ -375,7 +417,7 @@ Run this in a separate terminal with the virtual environment activated and Redis
 
 **Windows**
 
-```bash
+```powershell
 celery -A hyperverdict.celery:app worker -Q welcome,others,api --loglevel=INFO --pool=solo
 ```
 
@@ -415,13 +457,13 @@ The following variables are used by the `master` branch.
 
 Use the following configuration in `.env.example` as a starting point for your local `.env` file.
 
-Replace every placeholder in  with a valid value for your own machine and service accounts.
+Replace every placeholder with a valid value for your own machine and service accounts.
 
 **Important local configuration notes:**
 
 - Create a PostgreSQL database named `hyperverdict_local` and use the matching local username and password.
 - Make sure PostgreSQL is running on `127.0.0.1:5432`.
-- Make sure Redis is running on `127.0.0.1:6379`.
+- Make sure the Redis Docker container is running and accessible at `127.0.0.1:6379`.
 - Provide valid Brevo SMTP credentials and a verified sender address for real email delivery.
 - Generate a unique local Django secret key. Do not reuse the example value.
 - Keep `DEBUG=True` for local HTTP development.
