@@ -250,7 +250,7 @@ Production secrets and service credentials must be configured as environment var
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/borislav-iliev08/HyperVerdict.git
+git clone --branch master --single-branch https://github.com/borislav-iliev08/HyperVerdict.git
 cd HyperVerdict
 ```
 
